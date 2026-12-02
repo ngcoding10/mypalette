@@ -685,3 +685,7 @@ span.check { position: absolute; left: 12px; top: 14px; width: 26px; height: 26p
 .mark circle:nth-child(1) { fill: var(--mark-plate); stroke: none; }
 .mark circle:nth-child(2) { fill: var(--mark-1); } .mark circle:nth-child(3) { fill: var(--mark-2); }
 .mark circle:nth-child(4) { fill: var(--mark-3); } .mark circle:nth-child(5) { fill: var(--mark-4); }
+/* simple footers on the text pages (links directly inside .foot) */
+.doc .foot, .foot:not(:has(.foot-in)) { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 48px; padding-top: 18px; }
+.foot > a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 8px 0; }
+.foot > a:hover { color: var(--accent); }

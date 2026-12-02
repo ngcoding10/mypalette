@@ -17,11 +17,43 @@ cloud.failed = false; // the Firebase SDK could not be loaded (offline, blocked)
 cloud.user = null;
 
 let core = null, loading = null;
+
+// Firebase (and its reCAPTCHA / third-party cookies) is only started at page load for people who
+// have signed in on this browser before. Everyone else gets it when they open a page with sign-in
+// on it (Read menu, You) or press a button that needs it.
+const SIGNED_IN_FLAG = 'mypalette.cloud';
+const flag = {
+  get: () => { try { return localStorage.getItem(SIGNED_IN_FLAG) === '1'; } catch { return false; } },
+  set: (on) => { try { if (on) localStorage.setItem(SIGNED_IN_FLAG, '1'); else localStorage.removeItem(SIGNED_IN_FLAG); } catch { /* storage blocked */ } },
+};
+/** True when Firebase should start at page load: this browser was signed in last time (or the emulator is on). */
+export const wantsCloudAtStart = () => cloud.enabled && (emulator || flag.get());
+
+// ───────── per-person daily limit on menu reads (in this browser) ─────────
+// This only stops honest over-use from this browser and gives a clear message before a request is
+// spent. It is NOT a real limit: anyone can clear storage or call the function directly. The real
+// limit must be enforced by the paletteReadMenu Cloud Function (per uid per day, server side).
+export const DAILY_SCAN_LIMIT = 10;
+const SCANS_KEY = 'mypalette.scans';
+const today = () => new Date().toISOString().slice(0, 10);
+function scanRecord(uid) {
+  try {
+    const r = JSON.parse(localStorage.getItem(SCANS_KEY) ?? 'null');
+    if (r && r.day === today() && r.uid === uid && Number.isFinite(r.n)) return r;
+  } catch { /* fall through */ }
+  return { day: today(), uid, n: 0 };
+}
+/** Menu reads left today for this person in this browser. */
+export const scansLeft = (uid) => Math.max(0, DAILY_SCAN_LIMIT - scanRecord(uid).n);
+function countScan(uid) {
+  const r = scanRecord(uid); r.n += 1;
+  try { localStorage.setItem(SCANS_KEY, JSON.stringify(r)); } catch { /* storage blocked */ }
+}
 const fire = (name, detail) => cloud.dispatchEvent(new CustomEvent(name, { detail }));
 
 export const getCore = () => core;
 
-/** Load Firebase once, at startup, so that sign-in can open straight from a click. */
+/** Load Firebase once (at startup only for returning signed-in people), so that sign-in can open straight from a click. */
 export function initCloud() {
   if (!cloud.enabled) return Promise.resolve(null);
   if (loading) return loading;
@@ -32,7 +64,7 @@ export function initCloud() {
       if (emulator) window.__emuSignIn = (email, name) => core.emulatorSignIn(email, name).then((u) => u.uid);
       cloud.ready = true;
       fire('ready');
-      core.onUser((u) => { cloud.user = u ? { uid: u.uid, name: u.name, email: u.email } : null; fire('user', cloud.user); });
+      core.onUser((u) => { cloud.user = u ? { uid: u.uid, name: u.name, email: u.email } : null; flag.set(!!u); fire('user', cloud.user); });
     } catch (e) {
       console.warn('Firebase failed to load', e);
       loading = null; cloud.failed = true;
@@ -75,6 +107,11 @@ export async function updateMeal(uid, id, fields) {
 
 /** Read a menu photo (base64 JPEG) or typed text. Can take 10-30 seconds or more. */
 export function readMenu(payload) {
+  const uid = cloud.user?.uid ?? '';
+  if (scansLeft(uid) <= 0) {
+    return Promise.reject(Object.assign(new Error(`You can read ${DAILY_SCAN_LIMIT} menus a day. Try again tomorrow.`), { code: 'resource-exhausted' }));
+  }
+  countScan(uid);
   return core.call('paletteReadMenu', payload, { timeout: 300_000 });
 }
 
