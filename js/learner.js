@@ -16,6 +16,11 @@
 // Each round also says what the learner guessed. Besides the choice model, every guessed dish the
 // person did not pick is compared with each dish they did pick (a pairwise "this, not that" term),
 // so it learns most from where its guess and the person differ.
+// Foods they can tolerate ("not my favourite, but I'll eat it") are a separate, much milder personal
+// feature, "tolerate": a small penalty whatever the role, also never above zero.
+// Calories: each dish gets a rough calorie band (light, medium, hearty) from how rich it is, how it is
+// cooked, its starch and its course. The intake's calorie answer sets a starting weight on those bands,
+// and the bands are learned from picks like any other feature.
 // No DOM, no dependencies: it also runs in Node for the tests and tools/evaluate.mjs.
 import { LABELS } from './schema.js';
 import { allowed, conflicts, rulesOf } from './rules.js';
@@ -32,13 +37,18 @@ export const TUNING = {
   roles: true,      // false = the old scoring: every disliked food counts the same, whatever its role
   lambdaDislike: 0.5, // the dislike weights move faster than the rest: tolerance is personal
 };
-export const PRIOR = { like: 0.9, dislike: -2.0, dislikeMixed: -1.1, dislikePick: -0.45, likeHint: 0.3, dislikeHint: -0.4, cuisine: 0.5 };
+export const PRIOR = { tolerate: -0.25, like: 0.9, dislike: -2.0, dislikeMixed: -1.1, dislikePick: -0.45, likeHint: 0.3, dislikeHint: -0.4, cuisine: 0.5 };
 const DISLIKE_KEYS = ['dislike', 'dislikeMixed', 'dislikePick'];
+// personal penalty features, all capped at zero and excluded from "what it learned"
+const PENALTY_KEYS = [...DISLIKE_KEYS, 'tolerate'];
+export const CALORIES = ['Lighter', 'Balanced', 'Hearty', 'No preference'];
 
 const centred = (v) => (v - 1.5) / 1.5; // 0..3 -> -1..1
 
 // ───────── personal preferences from the intake ─────────
 const prefCache = new WeakMap();
+// a food in both lists counts as tolerated (the milder answer), so it is not penalised twice
+const sameChip = (c, list) => (Array.isArray(list) ? list : []).some((x) => (x.k && x.k === c.k) || (!x.k && !c.k && String(x.t).toLowerCase() === String(c.t).toLowerCase()));
 /** Liked and disliked foods as tests over dishes, compiled once per intake. */
 export function prefsOf(intake = {}) {
   let p = prefCache.get(intake);
@@ -46,7 +56,8 @@ export function prefsOf(intake = {}) {
     const chips = (list) => (Array.isArray(list) ? list : []);
     p = {
       like: chips(intake.likes).map((c) => ({ label: chipLabel(c, 'food'), test: tasteMatcher(c, 'food') })),
-      dislike: chips(intake.dislikes).map((c) => ({ label: chipLabel(c, 'food'), detail: matchDetail(c, 'food') })),
+      dislike: chips(intake.dislikes).filter((c) => !sameChip(c, intake.tolerates)).map((c) => ({ label: chipLabel(c, 'food'), detail: matchDetail(c, 'food') })),
+      tolerate: chips(intake.tolerates).map((c) => ({ label: chipLabel(c, 'food'), test: tasteMatcher(c, 'food') })),
       cache: [new WeakMap(), new WeakMap()], // per scoring mode (TUNING.roles off / on)
     };
     prefCache.set(intake, p);
@@ -76,7 +87,7 @@ export function dislikeHits(d, prefs) {
 }
 
 function personal(d, prefs) {
-  if (!prefs || (!prefs.like.length && !prefs.dislike.length)) return null;
+  if (!prefs || (!prefs.like.length && !prefs.dislike.length && !prefs.tolerate?.length)) return null;
   const cache = prefs.cache[TUNING.roles ? 1 : 0];
   let v = cache.get(d);
   if (!v) {
@@ -87,7 +98,9 @@ function personal(d, prefs) {
       const k = !TUNING.roles || h.role === 'core' ? 'dislike' : h.removable ? 'dislikePick' : 'dislikeMixed';
       n[k]++;
     }
-    v = [['like', Math.min(2, like)], ...DISLIKE_KEYS.map((k) => [k, Math.min(2, n[k])])].filter(([, x]) => x > 0);
+    let tol = 0;
+    for (const t of prefs.tolerate ?? []) if (t.test(d)) tol++;
+    v = [['like', Math.min(2, like)], ...DISLIKE_KEYS.map((k) => [k, Math.min(2, n[k])]), ['tolerate', Math.min(2, tol)]].filter(([, x]) => x > 0);
     cache.set(d, v);
   }
   return v;
@@ -124,7 +137,22 @@ function dishFeatures(d) {
   add(`carb:${d.carb}`);
   if (d.familiarity === 'adventurous') add('adventurous');
   if (d.temperature === 'cold') add('cold');
+  add(`cal:${calorieBand(d)}`);
   return f;
+}
+
+/**
+ * A rough calorie band for a dish, from its tags only (no nutrition data): richness, frying, the starch,
+ * cheese or fatty meat, and the course. 'light' | 'medium' | 'hearty'. Shown as a guess, never a number.
+ */
+export function calorieBand(d) {
+  let x = (Number.isFinite(d.richness) ? d.richness : 1.5) * 1.1;
+  if (d.method === 'fried') x += 1.2;
+  else if (['steamed', 'fresh', 'raw'].includes(d.method)) x -= 0.6;
+  if (d.carb && d.carb !== 'none') x += 0.5;
+  if (['cheese', 'pork', 'beef', 'lamb', 'duck', 'mixed'].includes(d.protein)) x += 0.4;
+  x += { main: 0.5, dessert: 0.6, salad: -0.9, soup: -0.4, side: -0.3, drink: -0.5 }[d.course] ?? 0;
+  return x <= 1.6 ? 'light' : x >= 3.6 ? 'hearty' : 'medium';
 }
 
 /** Starting weights from the intake answers (the cold start). */
@@ -140,11 +168,17 @@ export function priorFromIntake(intake = {}) {
   if (adventure === 0) w['method:raw'] = -0.6;
   const cuisines = new Set([...(intake.cuisines ?? []), ...cuisineKeys(intake.cuisineChips)]);
   for (const c of cuisines) if (c !== 'other') w[`cuisine:${c}`] = PRIOR.cuisine;
+  // calories: 0 lighter, 1 balanced, 2 hearty, 3 no preference (the default)
+  const cal = Number.isInteger(intake.calories) ? intake.calories : 3;
+  if (cal === 0) Object.assign(w, { 'cal:light': 0.6, 'cal:hearty': -0.8, rich: -0.5, 'method:fried': -0.4 });
+  else if (cal === 1) Object.assign(w, { 'cal:hearty': -0.3 });
+  else if (cal === 2) Object.assign(w, { 'cal:hearty': 0.45, 'cal:light': -0.3, rich: 0.25 });
   // most people order a main; desserts, sides and drinks are rarely "what to get"
   Object.assign(w, { 'course:main': 0.6, 'course:starter': 0, 'course:soup': -0.1, 'course:salad': -0.2, 'course:side': -0.6, 'course:dessert': -0.6, 'course:drink': -1.5 });
   // typed likes and dislikes: the personal features, plus a nudge to what each food stands for
   const likes = Array.isArray(intake.likes) ? intake.likes : [], dislikes = Array.isArray(intake.dislikes) ? intake.dislikes : [];
   if (likes.length) w.like = PRIOR.like;
+  if (Array.isArray(intake.tolerates) && intake.tolerates.length) w.tolerate = PRIOR.tolerate;
   if (dislikes.length) {
     w.dislike = PRIOR.dislike;
     if (TUNING.roles) { w.dislikeMixed = PRIOR.dislikeMixed; w.dislikePick = PRIOR.dislikePick; }
@@ -195,7 +229,7 @@ export function train(intake = {}, rounds = []) {
   w.set(prior);
   const step = 1 / lipschitz;
   const lam = new Float64Array(n).fill(TUNING.lambda);
-  const capped = DISLIKE_KEYS.map((k) => index.get(k)).filter((i) => i !== undefined);
+  const capped = PENALTY_KEYS.map((k) => index.get(k)).filter((i) => i !== undefined);
   for (const i of capped) lam[i] = TUNING.lambdaDislike;
   const sc = (f) => { let s = 0; for (let j = 0; j < f.k.length; j++) s += w[f.k[j]] * f.v[j]; return s; };
   const addG = (f, c) => { for (let j = 0; j < f.k.length; j++) g[f.k[j]] += c * f.v[j]; };
@@ -281,6 +315,8 @@ export function phrase(key, positive = true) {
     case 'dislike': return 'foods you said you dislike';
     case 'dislikeMixed': return 'foods you dislike, cooked in';
     case 'dislikePick': return 'foods you dislike, as a garnish or side';
+    case 'tolerate': return 'foods you can live with';
+    case 'cal': return { light: 'lighter, lower-calorie dishes', medium: 'middle-of-the-road portions', hearty: 'hearty, filling dishes' }[val] ?? 'calories';
     default: return key;
   }
 }
@@ -300,7 +336,7 @@ export function explain(model, dish, k = 3) {
 
 /** What the model has learned overall: the strongest likes and dislikes, in words. */
 export function summary(model, { likes = 8, dislikes = 6 } = {}) {
-  const entries = Object.entries(model.w).filter(([k]) => !k.startsWith('course:') && k !== 'like' && !DISLIKE_KEYS.includes(k));
+  const entries = Object.entries(model.w).filter(([k]) => !k.startsWith('course:') && k !== 'like' && !PENALTY_KEYS.includes(k));
   // "rich" with a negative weight is a like of lighter food, so turn signed scalars into phrases by sign
   const scored = entries.map(([k, w]) => ({ k, w, scalar: !k.includes(':') && !['veg', 'adventurous', 'cold'].includes(k) }));
   const seen = (k) => (model.evidence?.[k] ?? 0) >= 2 || (model.w0?.[k] ?? 0) > 0.3; // a like needs real picks behind it
@@ -348,7 +384,11 @@ export function dislikeNote(h, { skipped = false, model = null } = {}) {
 /** Disliked foods on a dish, in words (most central first). */
 export function dislikeNotes(model, dish, opts = {}) {
   const order = { core: 0, component: 1, side: 2, garnish: 3 };
-  return dislikeHits(dish, model.prefs).sort((a, b) => order[a.role] - order[b.role]).map((h) => ({ ...h, text: dislikeNote(h, { ...opts, model }) }));
+  const notes = dislikeHits(dish, model.prefs).sort((a, b) => order[a.role] - order[b.role]).map((h) => ({ ...h, text: dislikeNote(h, { ...opts, model }) }));
+  if (opts.skipped) return notes;
+  const tol = (model.prefs?.tolerate ?? []).filter((t) => t.test(dish)).map((t) => noun(t.label).text);
+  if (tol.length) notes.push({ label: tol[0], role: 'tolerate', removable: true, tolerate: true, text: `Has ${andList([...new Set(tol)].slice(0, 3))}, which you said you can live with.` });
+  return notes;
 }
 
 /**
@@ -358,7 +398,7 @@ export function dislikeNotes(model, dish, opts = {}) {
 export function whyThis(model, dish, intake = {}, k = 3) {
   const w = model.w, f = features(dish, model.prefs);
   const out = []; // [strength, text]
-  const used = new Set(['like', ...DISLIKE_KEYS, `cuisine:${dish.cuisine}`, `heat:${dish.heat}`, 'adventurous', ...SKIP_IN_WHY]);
+  const used = new Set(['like', ...PENALTY_KEYS, `cuisine:${dish.cuisine}`, `heat:${dish.heat}`, 'adventurous', ...SKIP_IN_WHY]);
   if (f.get('like') && (w.like ?? 0) > 0) {
     const names = (model.prefs?.like ?? []).filter((t) => t.test(dish)).map((t) => noun(t.label).text);
     if (names.length) out.push([w.like * f.get('like') + 0.3, `has ${andList([...new Set(names)].slice(0, 3))}, which you like`]);
@@ -404,7 +444,7 @@ export function whyNot(model, dish, intake = {}, ctx = {}) {
   if (gap < 0.5) return 'Close call: its 3 picks fit you a little better.';
   const f = features(dish, model.prefs);
   if ((model.prefs?.like?.length ?? 0) > 0 && !f.get('like') && gap < 1.5) return 'Fine, but it has none of the foods you said you like.';
-  const neg = [...f].filter(([key]) => !SKIP_IN_WHY.has(key) && !DISLIKE_KEYS.includes(key) && key !== 'like').map(([key, v]) => [(model.w[key] ?? 0) * v, key, v]).filter(([c]) => c < -0.15).sort((a, b) => a[0] - b[0]);
+  const neg = [...f].filter(([key]) => !SKIP_IN_WHY.has(key) && !PENALTY_KEYS.includes(key) && key !== 'like').map(([key, v]) => [(model.w[key] ?? 0) * v, key, v]).filter(([c]) => c < -0.15).sort((a, b) => a[0] - b[0]);
   if (neg.length) return `Less your style: ${andList(neg.slice(0, 2).map(([, key, v]) => phrase(key, v > 0)))}.`;
   return 'Fine, but other dishes fit you better.';
 }
@@ -486,8 +526,11 @@ export function profileForServer(model, intake) {
     ...r.avoid.map((v) => v.label.slice(0, 60)),
   ];
   const uniq = (list) => [...new Set(list.filter(Boolean))].slice(0, 12);
+  // the backend's profile has no fields for tolerated foods or calories, so they go in as short phrases
+  const cal = { 0: 'lighter, lower-calorie dishes', 2: 'hearty, filling dishes' }[intake.calories];
+  const tolerated = typed(intake.tolerates).map((t) => `${t} (minor, can tolerate)`.slice(0, 60));
   return {
-    likes: uniq([...typed(intake.likes), ...s.likes]), dislikes: uniq([...typed(intake.dislikes), ...s.dislikes]),
+    likes: uniq([...(cal ? [cal] : []), ...typed(intake.likes), ...s.likes]), dislikes: uniq([...typed(intake.dislikes), ...s.dislikes, ...tolerated]),
     diet: [...r.diets], allergies: [...r.allergens], never: uniq(never),
     spice: intake.spice ?? 1, adventure: intake.adventure ?? 1, rounds: model.n,
   };

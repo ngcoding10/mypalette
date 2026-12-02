@@ -60,12 +60,16 @@ async function intake(page, { allergy = 'peanut allergy', diet = null } = {}) {
   check('tapping a chip opens "did you mean"', await page.locator('.fix').count() === 1);
   await page.click('[data-action="chip-close"]');
   await page.click('#wizard button[type="submit"]');
+  const tol = await chips(page, 'tolerates', 'onion');
+  check('tolerated foods: a step of its own', /onion/i.test(tol), tol);
+  await page.click('#wizard button[type="submit"]');
   await chips(page, 'dislikes', 'olives', { enter: false }); // typed but not entered: Next adds it
   await page.click('#wizard button[type="submit"]');
   const rules = await chips(page, 'restrictions', [allergy, diet].filter(Boolean).join(', ') || 'none');
   if (allergy) check('allergy recognised', /peanuts/i.test(rules), rules);
   await page.click('#wizard button[type="submit"]');
   await page.locator('input[name="spice"][value="2"]').check({ force: true });
+  await page.locator('input[name="calories"][value="0"]').check({ force: true });
   await page.click('#wizard button[type="submit"]');
   await chips(page, 'cuisineChips', 'thia');
   await page.click('#wizard button[type="submit"]');

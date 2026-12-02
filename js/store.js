@@ -39,7 +39,7 @@ const lvl = (v, max, d) => (Number.isInteger(v) && v >= 0 && v <= max ? v : d);
 /** Any stored intake (v1 checkboxes, v2 chips, or a cloud copy from either) in the v2 shape. */
 export function migrateIntake(i) {
   if (!i || typeof i !== 'object') return null;
-  if (i.v === 2) return deriveIntake({ ...i, likes: chips(i.likes), dislikes: chips(i.dislikes), restrictions: chips(i.restrictions), cuisineChips: chips(i.cuisineChips) });
+  if (i.v === 2) return deriveIntake({ ...i, calories: lvl(i.calories, 3, 3), likes: chips(i.likes), tolerates: chips(i.tolerates), dislikes: chips(i.dislikes), restrictions: chips(i.restrictions), cuisineChips: chips(i.cuisineChips) });
   // v1: diet rules, allergies and never-eat as keys; cuisines as keys
   const restrictions = [];
   const push = (c) => { if (c && !restrictions.some((x) => x.k === c.k)) restrictions.push(c); };
@@ -50,7 +50,7 @@ export function migrateIntake(i) {
     else for (const c of parseList(String(n), 'restriction')) push(c.k ? c : { ...c, t: String(n).slice(0, 40) });
   }
   const cuisineChips = (i.cuisines ?? []).filter((c) => CUISINES.includes(c) && c !== 'other').map((c) => ({ t: c.replace('_', ' '), k: c, s: 'ok' }));
-  return deriveIntake({ v: 2, name: typeof i.name === 'string' ? i.name.slice(0, 40) : '', likes: [], dislikes: [], restrictions, cuisineChips, spice: lvl(i.spice, 3, 1), adventure: lvl(i.adventure, 2, 1), at: Number(i.at) || 0 });
+  return deriveIntake({ v: 2, name: typeof i.name === 'string' ? i.name.slice(0, 40) : '', likes: [], tolerates: [], dislikes: [], restrictions, cuisineChips, calories: 3, spice: lvl(i.spice, 3, 1), adventure: lvl(i.adventure, 2, 1), at: Number(i.at) || 0 });
 }
 
 /**
@@ -75,7 +75,7 @@ export function deriveIntake(i) {
 }
 
 /** A blank intake draft for the step-by-step questions. */
-export const blankDraft = () => ({ step: 0, likes: [], dislikes: [], restrictions: [], cuisineChips: [], spice: 1, adventure: 1 });
+export const blankDraft = () => ({ step: 0, likes: [], tolerates: [], dislikes: [], calories: 3, restrictions: [], cuisineChips: [], spice: 1, adventure: 1 });
 
 /** A stored photo-menu dish with ingredient roles: kept when it has them, guessed from its words when not. */
 export function withRoles(d) {
@@ -149,7 +149,7 @@ export function replaceAll(next) {
 
 /** Save the intake (from the draft or the edit page). Clears a pending guess so it is made again. */
 export function saveIntake(fields) {
-  const intake = deriveIntake({ v: 2, name: '', ...fields, likes: chips(fields.likes), dislikes: chips(fields.dislikes), restrictions: chips(fields.restrictions), cuisineChips: chips(fields.cuisineChips), spice: lvl(fields.spice, 3, 1), adventure: lvl(fields.adventure, 2, 1), at: Date.now() });
+  const intake = deriveIntake({ v: 2, name: '', ...fields, likes: chips(fields.likes), tolerates: chips(fields.tolerates), dislikes: chips(fields.dislikes), restrictions: chips(fields.restrictions), cuisineChips: chips(fields.cuisineChips), calories: lvl(fields.calories, 3, 3), spice: lvl(fields.spice, 3, 1), adventure: lvl(fields.adventure, 2, 1), at: Date.now() });
   delete intake.step;
   update((s) => { s.intake = intake; s.draft = null; s.pending = null; });
   return intake;
@@ -313,7 +313,12 @@ export function mergeCloud(doc) {
     if (Number.isInteger(remote.target)) s.target = Math.min(MAX_ROUNDS, Math.max(s.target, remote.target));
     if (s.rounds.length > s.target) s.target = Math.min(MAX_ROUNDS, s.rounds.length);
     const ri = doc.intake && Object.keys(doc.intake).length ? migrateIntake(doc.intake) : null;
-    if (ri && (!s.intake || (ri.at ?? 0) > (s.intake.at ?? 0))) s.intake = ri;
+    if (ri && (!s.intake || (ri.at ?? 0) > (s.intake.at ?? 0))) {
+      // a copy saved by an older version has no tolerated foods or calorie answer: keep this browser's
+      if (!('tolerates' in doc.intake) && s.intake) ri.tolerates = s.intake.tolerates ?? [];
+      if (!('calories' in doc.intake) && s.intake) ri.calories = s.intake.calories ?? 3;
+      s.intake = ri;
+    }
     if (s.pending && s.rounds.some((r) => r.menu === s.pending.menu)) s.pending = null;
   }, { sync: false });
   return before !== JSON.stringify([state.rounds, state.feedback, state.meals, state.intake, state.target, state.finished]);

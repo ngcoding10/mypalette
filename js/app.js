@@ -107,20 +107,22 @@ function viewHome() {
 // ───────── chip inputs: likes, dislikes, allergies and diets, cuisines ─────────
 const FIELDS = {
   likes: { kind: 'food', label: 'Foods you like', hint: 'Type as many as you like, separated by commas, then press Enter. Spelling does not have to be right.', placeholder: 'e.g. broccoli, tomato, pad thai, salmon' },
+  tolerates: { kind: 'food', label: 'Foods you can live with', hint: 'Not your favourite, but you will eat them without fuss. They count only a little against a dish, far less than foods you don’t like. Skip this if nothing comes to mind.', placeholder: 'e.g. onion, olives, eggplant' },
   dislikes: { kind: 'food', label: 'Foods you don’t like', hint: 'Same idea. These count against a dish, but never rule it out: a dish where it is only a garnish or a side can still be a top pick, with a note that you could ask to leave it out. Allergies go in the next box.', placeholder: 'e.g. mushrooms, olives, cilantro' },
   restrictions: { kind: 'restriction', label: 'Allergies and dietary restrictions', hint: 'Strict: a dish that likely contains an allergy is never suggested, and unclear dishes get a warning. Diets work the same way.', placeholder: 'e.g. peanut allergy, celiac, vegetarian, halal' },
   cuisineChips: { kind: 'cuisine', label: 'Cuisines you love', hint: 'Optional.', placeholder: 'e.g. thai, mexican, italian' },
 };
 const SPICE = ['None', 'Mild', 'Medium', 'Hot'];
 const ADVENTURE = ['Familiar food', 'A bit of both', 'Surprise me'];
-const STEPS = [['likes'], ['dislikes'], ['restrictions'], ['heat'], ['cuisineChips']];
+const CALORIES = ['Lighter', 'Balanced', 'Hearty', 'No preference'];
+const STEPS = [['likes'], ['tolerates'], ['dislikes'], ['restrictions'], ['heat'], ['cuisineChips']];
 
 /** The answers being edited: the saved draft, or a copy of the saved intake. */
 function draft() {
   const s = S.get();
   if (s.draft) return s.draft;
   const i = s.intake;
-  return i ? { step: 0, likes: i.likes, dislikes: i.dislikes, restrictions: i.restrictions, cuisineChips: i.cuisineChips, spice: i.spice, adventure: i.adventure, name: i.name ?? '' } : S.blankDraft();
+  return i ? { step: 0, likes: i.likes, tolerates: i.tolerates ?? [], dislikes: i.dislikes, calories: i.calories ?? 3, restrictions: i.restrictions, cuisineChips: i.cuisineChips, spice: i.spice, adventure: i.adventure, name: i.name ?? '' } : S.blankDraft();
 }
 function setDraft(fn) { S.update((s) => { const d = structuredClone(draft()); fn(d); s.draft = d; }, { retrain: false, sync: false }); }
 
@@ -194,6 +196,7 @@ const addPending = () => { for (const f of Object.keys(FIELDS)) addChips(f); };
 function heatBlock(d) {
   const seg = (name, labels, value) => `<div class="seg" style="--n:${labels.length}">${labels.map((l, k) => `<label><input type="radio" name="${name}" value="${k}" ${value === k ? 'checked' : ''} data-action="seg"><span>${esc(l)}</span></label>`).join('')}</div>`;
   return `<fieldset><legend>How much heat do you like?</legend>${seg('spice', SPICE, d.spice ?? 1)}</fieldset>
+    <fieldset><legend>Calories: what do you usually go for?</legend><p class="hint">Lighter leans towards salads, steamed and grilled dishes; hearty towards rich, filling ones. Dishes get a rough Light or Hearty mark either way.</p>${seg('calories', CALORIES, d.calories ?? 3)}</fieldset>
     <fieldset><legend>How adventurous are you?</legend>${seg('adventure', ADVENTURE, d.adventure ?? 1)}</fieldset>`;
 }
 const fieldBlock = (field, h = 'legend') => `<fieldset><${h === 'h1' ? 'h1' : 'legend'} class="${h === 'h1' ? 'qtitle' : ''}">${esc(FIELDS[field].label)}</${h === 'h1' ? 'h1' : 'legend'}><p class="hint">${esc(FIELDS[field].hint)}</p>${chipBox(field)}</fieldset>`;
@@ -204,7 +207,7 @@ function viewWizard() {
   const d = draft();
   const step = Math.min(d.step ?? 0, STEPS.length - 1);
   const [what] = STEPS[step];
-  const body = what === 'heat' ? `<h1 class="qtitle">Heat and adventure</h1><p class="hint">Two quick taps.</p>${heatBlock(d)}`
+  const body = what === 'heat' ? `<h1 class="qtitle">Heat, calories and adventure</h1><p class="hint">Three quick taps.</p>${heatBlock(d)}`
     : what === 'cuisineChips' ? `${fieldBlock('cuisineChips', 'h1')}${consentBox()}`
     : fieldBlock(what, 'h1');
   return `
@@ -225,7 +228,7 @@ function viewEditIntake() {
   <form id="intake" class="card" novalidate>
     <fieldset><legend><label for="nick">Name or nickname</label></legend><p class="hint">Optional. Only shown to you.</p>
       <input id="nick" type="text" name="name" maxlength="40" autocomplete="nickname" value="${esc(d.name ?? S.get().intake?.name ?? '')}"></fieldset>
-    ${fieldBlock('likes')}${fieldBlock('dislikes')}${fieldBlock('restrictions')}${heatBlock(d)}${fieldBlock('cuisineChips')}
+    ${fieldBlock('likes')}${fieldBlock('tolerates')}${fieldBlock('dislikes')}${fieldBlock('restrictions')}${heatBlock(d)}${fieldBlock('cuisineChips')}
     ${consentBox()}
     <div class="actions" style="margin-top:18px"><button class="btn primary big" type="submit">Save</button><a class="btn block" href="#/you" data-action="discard">Cancel</a></div>
   </form>`;
@@ -234,7 +237,7 @@ const viewIntake = () => (S.get().intake ? viewEditIntake() : viewWizard());
 
 function readSegs(form) {
   const fd = new FormData(form);
-  return { spice: fd.has('spice') ? Number(fd.get('spice')) : undefined, adventure: fd.has('adventure') ? Number(fd.get('adventure')) : undefined };
+  return { spice: fd.has('spice') ? Number(fd.get('spice')) : undefined, calories: fd.has('calories') ? Number(fd.get('calories')) : undefined, adventure: fd.has('adventure') ? Number(fd.get('adventure')) : undefined };
 }
 function wizardNext(form, back = false) {
   addPending();
@@ -242,6 +245,7 @@ function wizardNext(form, back = false) {
   setDraft((d) => {
     if (seg.spice !== undefined) d.spice = seg.spice;
     if (seg.adventure !== undefined) d.adventure = seg.adventure;
+    if (seg.calories !== undefined) d.calories = seg.calories;
     d.step = Math.max(0, Math.min(STEPS.length - 1, (d.step ?? 0) + (back ? -1 : 1)));
   });
   ui.fix = null;
@@ -297,7 +301,7 @@ function whyLine(model, d, intake, fallback = '') {
   const text = why.length ? `${capFirst(why.join('; '))}.` : fallback || 'A good all-round match for your answers.';
   return `<p class="why"><b>Why this:</b> ${esc(text)}</p>`;
 }
-const noteLines = (notes) => notes.map((x) => `<p class="enote ${x.removable ? 'n-leave' : 'n-firm'}">${esc(x.text)}</p>`).join('');
+const noteLines = (notes) => notes.map((x) => `<p class="enote ${x.tolerate ? 'n-muted' : x.removable ? 'n-leave' : 'n-firm'}">${esc(x.text)}</p>`).join('');
 
 function guessItem(d, k, model, intake) {
   if (!d) return '';
@@ -308,7 +312,7 @@ function guessItem(d, k, model, intake) {
 function trainEntry(d, pending, model, intake) {
   const blocked = conflicts(d, intake);
   const warn = blocked.length ? [] : cautions(d, intake);
-  const notes = blocked.length ? [] : dislikeNotes(model, d).map((x) => ({ cls: x.removable ? 'n-leave' : 'n-firm', text: x.text }));
+  const notes = blocked.length ? [] : dislikeNotes(model, d).map((x) => ({ cls: x.tolerate ? 'n-muted' : x.removable ? 'n-leave' : 'n-firm', text: x.text }));
   return entryHtml(d, {
     mode: 'pick', picked: pending.picked.indexOf(d.id), ours: pending.predicted.indexOf(d.id), blocked,
     notes: [...notes, ...warn.slice(0, 1).map((w) => ({ cls: 'n-warn', text: w.text }))],
@@ -592,7 +596,7 @@ function mealList(meal) {
     const rating = meal.ratings[d.id];
     const notes = [
       ...(blocked.some((b) => b.kind === 'allergy') && d.allergenNote ? [{ cls: 'n-muted', text: d.allergenNote }] : !blocked.length && d.allergenNote && (intake.allergies ?? []).length ? [{ cls: 'n-muted', text: d.allergenNote }] : []),
-      ...(blocked.length ? [] : dislikeNotes(model, d).map((x) => ({ cls: x.removable ? 'n-leave' : 'n-firm', text: x.text }))),
+      ...(blocked.length ? [] : dislikeNotes(model, d).map((x) => ({ cls: x.tolerate ? 'n-muted' : x.removable ? 'n-leave' : 'n-firm', text: x.text }))),
       ...warn.map((w) => ({ cls: 'n-warn', text: w.text })),
     ];
     const rate = ui.orderMode ? `<div class="rate"><button class="btn" type="button" data-action="ordered" data-id="${d.id}" aria-pressed="${ordered}">${ordered ? 'Had this' : 'I had this'}</button>${ordered ? `<button class="btn" type="button" data-action="rate" data-id="${d.id}" data-v="1" aria-pressed="${rating === true}">Loved it</button><button class="btn" type="button" data-action="rate" data-id="${d.id}" data-v="0" aria-pressed="${rating === false}">Not for me</button>` : ''}</div>` : '';
@@ -630,8 +634,8 @@ function changeOrder(mealId, id, what, value) {
 // ───────── you: profile, account, data ─────────
 function answersSummary(i) {
   const row = (title, list, kind, cls = '') => (list?.length ? `<h3 style="margin-top:12px">${title}</h3><div class="chips">${list.map((c) => `<span class="chip ${cls} ${c.s === 'unknown' ? 'unknown' : ''}">${esc(chipLabel(c, kind))}</span>`).join('')}</div>` : '');
-  return `${row('Foods you like', i.likes, 'food', 'good')}${row('Foods you don’t like', i.dislikes, 'food', 'bad')}${row('Allergies and diet', i.restrictions, 'restriction', 'rule')}
-    <p class="small muted" style="margin-top:10px">Heat: ${esc(SPICE[i.spice ?? 1].toLowerCase())} · ${esc(ADVENTURE[i.adventure ?? 1].toLowerCase())}${i.cuisineChips?.length ? ` · loves ${esc(i.cuisineChips.map((c) => chipLabel(c, 'cuisine')).join(', '))}` : ''}</p>`;
+  return `${row('Foods you like', i.likes, 'food', 'good')}${row('Foods you can live with', i.tolerates, 'food', 'meh')}${row('Foods you don’t like', i.dislikes, 'food', 'bad')}${row('Allergies and diet', i.restrictions, 'restriction', 'rule')}
+    <p class="small muted" style="margin-top:10px">Heat: ${esc(SPICE[i.spice ?? 1].toLowerCase())} · Calories: ${esc(CALORIES[i.calories ?? 3].toLowerCase())} · ${esc(ADVENTURE[i.adventure ?? 1].toLowerCase())}${i.cuisineChips?.length ? ` · loves ${esc(i.cuisineChips.map((c) => chipLabel(c, 'cuisine')).join(', '))}` : ''}</p>`;
 }
 function signInBlock() {
   const ready = cloud.ready;

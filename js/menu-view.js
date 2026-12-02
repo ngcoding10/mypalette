@@ -5,6 +5,7 @@
 // data-style on the sheet and coloured in css/style.css. Returns HTML strings; no DOM access here.
 import { LABELS } from './schema.js';
 import { allowed, cautions } from './rules.js';
+import { calorieBand } from './learner.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -86,6 +87,7 @@ export function marksOf(d) {
     veg: d.diet === 'vegan' ? 'VG' : d.diet === 'vegetarian' ? 'V' : '',
     gf: allowed(d, GLUTEN) && cautions(d, GLUTEN).length === 0,
     heat: d.heat ?? 0,
+    cal: calorieBand(d), // a rough guess from the dish's tags, not a number
   };
 }
 const chili = '<svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
@@ -95,10 +97,11 @@ export function marksHtml(d) {
   const bits = [];
   if (m.veg) bits.push(`<abbr class="mk" title="${m.veg === 'VG' ? 'vegan' : 'vegetarian'}"><span aria-hidden="true">${m.veg}</span><span class="sr">${m.veg === 'VG' ? 'vegan' : 'vegetarian'}</span></abbr>`);
   if (m.gf) bits.push('<abbr class="mk" title="no gluten ingredients"><span aria-hidden="true">GF</span><span class="sr">no gluten ingredients</span></abbr>');
+  if (m.cal !== 'medium') bits.push(`<span class="mk mk-cal" title="rough calorie guess: ${m.cal === 'light' ? 'lighter' : 'hearty'}">${m.cal === 'light' ? 'Light' : 'Hearty'}<span class="sr"> (rough calorie guess)</span></span>`);
   if (m.heat) bits.push(`<span class="mk-heat" title="${HEAT_WORD[m.heat]}">${chili.repeat(m.heat)}<span class="sr">${HEAT_WORD[m.heat]}</span></span>`);
   return bits.length ? `<span class="marks">${bits.join('')}</span>` : '';
 }
-export const legendHtml = () => `<p class="legend"><span><b>V</b> vegetarian</span><span><b>VG</b> vegan</span><span><b>GF</b> no gluten ingredients (ask about the kitchen)</span><span>${chili}<span class="sr">chili icon:</span> heat, 1 to 3</span></p>`;
+export const legendHtml = () => `<p class="legend"><span><b>V</b> vegetarian</span><span><b>VG</b> vegan</span><span><b>GF</b> no gluten ingredients (ask about the kitchen)</span><span>${chili}<span class="sr">chili icon:</span> heat, 1 to 3</span><span><b>Light</b> / <b>Hearty</b> our rough calorie guess</span></p>`;
 
 export const priceText = (p) => (typeof p === 'number' ? `$${p}` : String(p ?? '').trim());
 
