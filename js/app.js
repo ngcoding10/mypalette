@@ -8,7 +8,7 @@ import { dislikeNotes, learnedLine, profileForServer, rank, skippedWithReasons, 
 import { entryHtml, kickerOf, priceText, sectionsOf, sectionsOfReading, sheetHtml, styleForCuisine } from './menu-view.js';
 import { createFuzzyIndex, foldText } from './fuzzy.js';
 import * as S from './store.js';
-import { cloud, emulator, initCloud, signInGoogle, signInEmail, signUpEmail, resetPassword, signOut, loadProfile, saveProfile, saveMeal, updateMeal, readMenu, shareSession, deleteCloudData } from './cloud.js';
+import { cloud, emulator, initCloud, wantsCloudAtStart, scansLeft, DAILY_SCAN_LIMIT, signInGoogle, signInEmail, signUpEmail, resetPassword, signOut, loadProfile, saveProfile, saveMeal, updateMeal, readMenu, shareSession, deleteCloudData } from './cloud.js';
 import { photoToJpeg } from './photo.js';
 
 const app = document.getElementById('app');
@@ -70,6 +70,8 @@ function render() {
   app.innerHTML = view();
   document.body.classList.toggle('has-bar', !!document.getElementById('bar'));
   afterRender?.(); afterRender = null;
+  // pages with sign-in on them start Firebase; it re-renders them when it is ready
+  if (['menu', 'you'].includes(name) && cloud.enabled && !cloud.ready && !cloud.failed) initCloud();
   document.title = { home: 'MyPalette · know what to order', train: 'Train · MyPalette', intake: 'About you · MyPalette', menu: 'Read a menu · MyPalette', meal: 'Your top 3 · MyPalette', you: 'You · MyPalette' }[name] ?? 'MyPalette';
 }
 let afterRender = null;
@@ -439,7 +441,7 @@ function viewMenu() {
           <textarea id="menu-text-area" name="text" maxlength="8000" placeholder="Paste the dish names (and descriptions if there are any)"></textarea>
           <button class="btn primary block" type="submit">Read this menu</button></form></details>
     </div>
-    <p class="small muted" style="margin-top:12px">Tips: get the whole menu in the frame, hold steady, and use the flash if it is dim. One page at a time. The photo is used to read the menu and is not stored.</p>
+    <p class="small muted" style="margin-top:12px">Tips: get the whole menu in the frame, hold steady, and use the flash if it is dim. One page at a time. The photo is used to read the menu and is not stored. ${scansLeft(cloud.user.uid)} of ${DAILY_SCAN_LIMIT} menu reads left today.</p>
     ${s.intake?.allergies?.length ? safetyNote() : ''}
     ${!s.rounds.length ? '<p class="notice info small" style="margin-top:12px">It has not seen your picks yet, so it leans on your answers and general appeal. <a href="#/train">Do a few sample menus</a> for better picks.</p>' : ''}`;
   }
@@ -856,4 +858,9 @@ window.addEventListener('online', () => { if (route === 'menu') render(); });
 window.addEventListener('offline', () => { if (route === 'menu') render(); });
 if (emulator) setSync('Emulator');
 render();
-initCloud();
+// Returning signed-in people: start Firebase once the page is idle, so it never delays the first paint.
+if (wantsCloudAtStart()) {
+  const start = () => initCloud();
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 200));
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+}
