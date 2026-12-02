@@ -1,51 +1,64 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><style>
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #card { width: 1200px; height: 630px; background: #fbf7f2; position: relative; overflow: hidden; display: flex; align-items: center; }
-  .left { padding: 0 0 0 80px; width: 640px; }
-  .brand { display: flex; align-items: center; gap: 14px; font: 600 40px Georgia, serif; color: #2a211c; }
-  h1 { font: 600 76px/1.05 Georgia, serif; color: #2a211c; margin: 40px 0 20px; letter-spacing: -1px; }
-  p { font-size: 30px; line-height: 1.35; color: #5c4f47; margin: 0; }
-  .phone { position: absolute; right: 90px; top: 60px; width: 360px; height: 640px; border-radius: 44px; background: #fff; border: 10px solid #2a211c; box-shadow: 0 30px 60px rgba(60,35,20,.2); padding: 30px 22px; box-sizing: border-box; }
-  .phone h2 { font: 600 28px Georgia, serif; margin: 0 0 4px; color: #2a211c; }
-  .phone .sub { font-size: 15px; color: #8a7a6f; margin-bottom: 16px; }
-  .pick { border: 1.5px solid #eaded3; border-radius: 16px; padding: 12px 12px 12px 52px; position: relative; margin-bottom: 12px; }
-  .pick b { display: block; font-size: 19px; color: #2a211c; }
-  .pick span { font-size: 14px; color: #5c4f47; line-height: 1.3; display: block; margin-top: 2px; }
-  .pick i { position: absolute; left: 12px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: #c4472b; color: #fff; font: 700 16px/28px system-ui; text-align: center; font-style: normal; }
-  .blob { position: absolute; border-radius: 50%; }
+<!doctype html><html><head><meta charset="utf-8"><style>
+  @font-face { font-family: 'Bricolage'; font-weight: 200 800; src: url(../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-weight: 100 900; src: url(../assets/fonts/fraunces-latin-opsz-normal.woff2) format('woff2'); }
+  body { margin: 0; font-family: 'Bricolage', system-ui, sans-serif; }
+  /* the share image: the home page's lamp-lit table, a menu and the phone that reads it; light from the upper left */
+  #card { width: 1200px; height: 630px; position: relative; overflow: hidden; color: #fff;
+    background: radial-gradient(90% 80% at 8% -10%, rgba(232,238,255,.22), transparent 55%), linear-gradient(180deg, #17222b, #0f161d 70%); }
+  .table { position: absolute; left: 380px; right: -60px; bottom: 0; height: 520px; background: radial-gradient(60% 60% at 30% 10%, rgba(238,243,255,.14), transparent 70%), linear-gradient(172deg, #2a3833, #141c1a);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%), linear-gradient(180deg, transparent, #000 30%); -webkit-mask-composite: source-in; }
+  .left { position: absolute; left: 70px; top: 70px; width: 600px; }
+  .brand { display: flex; align-items: center; gap: 14px; font: 800 38px/1 'Bricolage'; letter-spacing: -1px; }
+  .eyebrow { font: 700 18px/1 'Bricolage'; letter-spacing: .12em; text-transform: uppercase; color: #c6ef5a; margin: 56px 0 18px; }
+  h1 { font: 800 76px/.98 'Bricolage'; letter-spacing: -2.5px; margin: 0 0 22px; }
+  p { font-size: 27px; line-height: 1.35; color: #cdd5e2; margin: 0; max-width: 520px; }
+  .menu { position: absolute; left: 640px; top: 70px; width: 330px; height: 620px; background: linear-gradient(135deg, #fff, #f6faf8 55%, #dfe6e8); border-radius: 6px; transform: rotate(-6deg);
+    box-shadow: 4px 6px 6px rgba(0,0,0,.35), 22px 30px 44px rgba(0,0,0,.55); color: #1b1f2a; padding: 30px 26px; box-sizing: border-box; text-align: center; }
+  .menu small { font: 700 12px 'Bricolage'; letter-spacing: .18em; color: #1b6449; }
+  .menu b { display: block; font: 600 38px/1.1 'Fraunces'; margin: 8px 0 18px; }
+  .menu i { display: block; height: 9px; border-radius: 5px; background: #cfd8d4; margin: 14px 0; }
+  .phone { position: absolute; right: 50px; top: 150px; width: 300px; height: 560px; border-radius: 40px; padding: 11px; background: linear-gradient(135deg, #3a4150, #0b0e13 30%, #05070a);
+    box-shadow: 8px 12px 12px rgba(0,0,0,.4), 30px 46px 60px rgba(0,0,0,.6); transform: rotate(6deg); box-sizing: border-box; }
+  .screen { height: 100%; border-radius: 30px; background: #eef1f5; color: #141a26; padding: 26px 14px; box-sizing: border-box; }
+  .screen h2 { font: 800 25px 'Bricolage'; letter-spacing: -.5px; margin: 0 0 12px; }
+  .pick { background: #fff; border: 1px solid #d6dce5; border-radius: 16px; padding: 11px 12px 11px 50px; position: relative; margin-bottom: 10px; }
+  .pick::before { content: ""; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 5px; border-radius: 0 4px 4px 0; background: #c6ef5a; }
+  .pick em { position: absolute; left: 13px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: #c6ef5a; color: #18240a; font: 800 14px/26px 'Bricolage'; text-align: center; font-style: normal; }
+  .pick b { display: block; font: 750 18px 'Bricolage'; }
+  .pick span { font-size: 13.5px; color: #3c4557; line-height: 1.3; display: block; margin-top: 2px; }
+  .pick strong { color: #17704a; }
   #icon { width: 512px; height: 512px; display: none; }
 </style></head><body>
 <div id="card">
-  <div class="blob" style="width:520px;height:520px;right:-120px;bottom:-200px;background:#fbe6df"></div>
-  <div class="blob" style="width:160px;height:160px;right:520px;top:-60px;background:#e2f1e7"></div>
+  <div class="table"></div>
+  <div class="menu"><small>THAI KITCHEN · $$</small><b>Baan Makrut</b><i></i><i style="width:80%"></i><i></i><i style="width:70%"></i><i></i><i style="width:85%"></i><i></i><i style="width:60%"></i></div>
+  <div class="phone"><div class="screen"><h2>Your top 3</h2>
+    <div class="pick"><em>1</em><b>Khao soi</b><span><strong>Why this:</strong> has chicken, noodles and lime, which you like.</span></div>
+    <div class="pick"><em>2</em><b>Pad see ew</b><span>Wide rice noodles in dark soy with chicken.</span></div>
+    <div class="pick"><em>3</em><b>Panang curry</b><span>Thick, slightly sweet red curry with tofu.</span></div>
+  </div></div>
   <div class="left">
-    <div class="brand"><svg width="56" height="56" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#fffdf9" stroke="#c4472b" stroke-width="2"/><circle cx="11" cy="12.5" r="3.4" fill="#c4472b"/><circle cx="19.5" cy="11" r="2.8" fill="#2f7a4d"/><circle cx="20" cy="19.5" r="3.2" fill="#e0a526"/><circle cx="12" cy="20.5" r="2.4" fill="#8a7a6f"/></svg>MyPalette</div>
-    <h1>Know what<br>to order.</h1>
-    <p>Snap a menu. Get the 3 dishes you will most likely love, and every dish explained in plain words.</p>
-  </div>
-  <div class="phone">
-    <h2>Your top 3</h2><div class="sub">Thai menu · 16 dishes read</div>
-    <div class="pick"><i>1</i><b>Khao soi</b><span>Curry noodle soup with crispy noodles and lime. You love noodles and a sour tang.</span></div>
-    <div class="pick"><i>2</i><b>Pad see ew</b><span>Wide rice noodles in dark soy with chicken.</span></div>
-    <div class="pick"><i>3</i><b>Panang curry</b><span>Thick, slightly sweet red curry with tofu.</span></div>
+    <div class="brand"><svg width="52" height="52" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#eef2f8"/><circle cx="11" cy="12.5" r="3.4" fill="#9b6bd8"/><circle cx="19.5" cy="11" r="2.8" fill="#2fa36b"/><circle cx="20" cy="19.5" r="3.2" fill="#a6d13a"/><circle cx="12" cy="20.5" r="2.4" fill="#e0608f"/></svg>MyPalette</div>
+    <p class="eyebrow">Free menu helper</p>
+    <h1>Snap a menu.<br>Get the 3 dishes<br>you’ll love.</h1>
+    <p>Every dish explained in plain words.</p>
   </div>
 </div>
 <canvas id="c"></canvas>
 <script>
-  // Icon: the plate with four "spice" dots, on paprika (maskable keeps the plate inside the safe zone).
+  // Icon: the plate with four dabs of colour, on deep navy (maskable keeps the plate inside the safe zone).
   window.makeIcon = (size, pad, bg) => {
     const c = document.getElementById('c'); c.width = size; c.height = size;
     const x = c.getContext('2d');
     x.fillStyle = bg; x.fillRect(0, 0, size, size);
     const r = size * (0.5 - pad), cx = size / 2, cy = size / 2;
-    x.fillStyle = '#fffdf9'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#eef2f8'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
     const s = r / 14;
-    for (const [dx, dy, rr, col] of [[-5, -3.5, 3.4, '#c4472b'], [3.5, -5, 2.8, '#2f7a4d'], [4, 3.5, 3.2, '#e0a526'], [-4, 4.5, 2.4, '#8a7a6f']]) {
+    for (const [dx, dy, rr, col] of [[-5, -3.5, 3.4, '#9b6bd8'], [3.5, -5, 2.8, '#2fa36b'], [4, 3.5, 3.2, '#a6d13a'], [-4, 4.5, 2.4, '#e0608f']]) {
       x.fillStyle = col; x.beginPath(); x.arc(cx + dx * s, cy + dy * s, rr * s, 0, Math.PI * 2); x.fill();
     }
     return c.toDataURL('image/png');
   };
-  window.ready = true;
+  document.fonts.ready.then(() => { window.ready = true; });
 </script>
 </body></html>

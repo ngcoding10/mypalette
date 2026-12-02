@@ -9,15 +9,31 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/mypalette/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="32x32" href="/mypalette/assets/favicon-32.png">
+  <link rel="preload" href="/mypalette/assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/mypalette/css/style.css">
-  <style>body { padding-bottom: 0; } .doc { padding-top: 20px; padding-bottom: 48px; } .doc h2 { margin-top: 30px; font-size: 21px; } .doc li { margin: 4px 0; } .lead { font-size: 18px; }</style>
+  <style>body { padding-bottom: 0; }</style>
 </head>
 <body>
-<main class="wrap doc">
-  <a class="brand" href="/mypalette/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--plate)" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="11" cy="12.5" r="3.2" fill="var(--accent)"/><circle cx="19.5" cy="11" r="2.6" fill="var(--herb)"/><circle cx="20" cy="19.5" r="3" fill="var(--saffron)"/><circle cx="12" cy="20.5" r="2.2" fill="var(--ink-3)"/></svg><span>MyPalette</span></a>
-  <h1 style="margin-top:24px">Page not found</h1>
-  <p class="muted">That page is not on the menu. Try the home page.</p>
-  <p><a class="btn primary" href="/mypalette/">Go to MyPalette</a></p>
+<header class="top"><div class="top-in"><a class="brand" href="/mypalette/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a></div></header>
+<main id="main" class="hero lost">
+  <div class="hero-in">
+    <div class="lost-copy">
+      <p class="eyebrow">Error 404</p>
+      <h1>This plate is empty.</h1>
+      <p>The page you were looking for isn’t on the menu. It may have moved, or the link has a typo.</p>
+      <div class="hero-cta">
+        <a class="btn primary big" href="/mypalette/"><span>Back to MyPalette</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+        <a class="textlink" href="/mypalette/#faq">Read the FAQ</a>
+      </div>
+    </div>
+    <div class="scene lost-scene" aria-hidden="true">
+      <div class="scene-far"><i class="bokeh b1"></i><i class="bokeh b2"></i><i class="bokeh b3"></i><i class="bokeh b4"></i></div>
+      <div class="scene-table"></div>
+      <div class="plate"><i class="crumb" style="left:58%;top:40%"></i><i class="crumb" style="left:44%;top:56%;transform:rotate(30deg)"></i><i class="crumb" style="left:61%;top:62%;width:5px;height:4px"></i></div>
+      <div class="scene-fork"></div>
+    </div>
+  </div>
 </main>
+<footer class="foot"><div class="foot-in"><p class="foot-line">Know what to order, wherever you eat.</p><nav class="foot-links" aria-label="Site"><a href="/mypalette/privacy.html">Privacy</a><a href="/mypalette/terms.html">Terms</a></nav></div></footer>
 </body>
 </html>

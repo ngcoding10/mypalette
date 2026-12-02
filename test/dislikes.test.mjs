@@ -171,7 +171,7 @@ test('printed menus: a name, tagline and sections in menu order, dot-leader pric
   assert.match(html, /<span class="ours-tag">Our pick #1<\/span>\s*<span class="line"><span class="dname">Tagliatelle al ragu<\/span><span class="leader" aria-hidden="true"><\/span><span class="dprice">\$17<\/span>/);
   assert.match(html, /Linguine allo scoglio[^]*?Not for you: may contain shellfish/);
   assert.ok(html.includes(legendHtml()));
-  assert.deepEqual(marksOf(dish('italian', 'arrabbiata')), { veg: 'VG', gf: false, heat: 2 });
+  assert.deepEqual(marksOf(dish('italian', 'arrabbiata')), { veg: 'VG', gf: false, heat: 2, cal: 'medium' });
   assert.equal(marksOf(dish('thai', 'som-tam')).gf, true);
   assert.equal(marksOf(dish('thai', 'pad-see-ew')).gf, false, 'soy sauce has wheat');
   assert.match(entryHtml(dish('indian', 'chana-masala'), {}), /title="vegan"/);

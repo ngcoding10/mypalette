@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MyPalette · know what to order</title>
   <meta name="description" content="Teach MyPalette what food you like in a few quick rounds, then snap a photo of any menu to get the 3 dishes you are most likely to enjoy, with every dish explained in plain words.">
-  <meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#17120f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e121b" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://ngcoding10.github.io/mypalette/">
   <meta property="og:type" content="website">
@@ -30,35 +30,192 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MyPalette">
   <link rel="modulepreload" href="js/app.js">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="brand" href="#/" aria-label="MyPalette home">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--plate)" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="11" cy="12.5" r="3.2" fill="var(--accent)"/><circle cx="19.5" cy="11" r="2.6" fill="var(--herb)"/><circle cx="20" cy="19.5" r="3" fill="var(--saffron)"/><circle cx="12" cy="20.5" r="2.2" fill="var(--ink-3)"/></svg>
-      <span>MyPalette</span>
-    </a>
-    <span class="sync" id="sync" aria-live="polite"></span>
+    <div class="top-in">
+      <a class="brand" href="#/" aria-label="MyPalette home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a>
+      <nav class="tabs" aria-label="Main">
+        <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+        <a href="#/menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Read menu</span></a>
+        <a href="#/train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>Train</span></a>
+        <a href="#/you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>You</span></a>
+      </nav>
+      <span class="sync" id="sync" aria-live="polite"></span>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <div id="app" class="wrap"><p class="muted center pad">Loading…</p></div>
-    <noscript><div class="wrap"><p class="card">MyPalette needs JavaScript to run. Everything stays in your browser unless you sign in.</p></div></noscript>
+    <section class="hero" data-home aria-labelledby="hero-h">
+      <div class="hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">Free menu helper for any restaurant</p>
+          <h1 id="hero-h">Snap a menu. Get the 3&nbsp;dishes you’ll&nbsp;love.</h1>
+          <p class="lede">MyPalette learns what you like to eat. Then it reads a restaurant menu from a photo, picks your top&nbsp;3 and explains every dish in plain words.</p>
+          <div class="hero-cta">
+            <a class="btn primary big" id="hero-cta" href="#/train"><span>Teach it your taste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+            <a class="textlink" id="hero-alt" href="#how">How it works</a>
+          </div>
+          <p class="hero-note" id="hero-note">About a minute to set up. No account needed to start.</p>
+        </div>
+
+        <div class="scene" aria-hidden="true">
+          <div class="scene-far"><i class="bokeh b1"></i><i class="bokeh b2"></i><i class="bokeh b3"></i><i class="bokeh b4"></i><i class="bokeh b5"></i></div>
+          <div class="scene-table"></div>
+          <div class="scene-mid" data-depth="0.5">
+            <div class="scene-menu"><article class="sheet scene-sheet" data-style="noodle">
+<header class="sheet-head">
+<p class="sheet-kicker">Thai kitchen · $$</p>
+<p class="sheet-name">Baan Makrut</p>
+<p class="sheet-tag">Thai home cooking, wok-fired to order</p>
+<div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+</header>
+<section class="msec">
+<p class="msec-h"><span class="msec-t">Mains</span></p>
+<ul class="entries"><li class="entry ours" data-dish="khao-soi"><div class="entry-body"><span class="ours-tag">Our pick #1</span>
+<span class="line"><span class="dname">Khao soi</span><span class="leader" aria-hidden="true"></span><span class="dprice">$16</span></span>
+<span class="ddesc">Northern Thai curry noodle soup with chicken, soft and crispy egg noodles, pickled greens and lime.</span>
+<span class="marks"><span class="mk mk-cal" title="rough calorie guess: hearty">Hearty<span class="sr"> (rough calorie guess)</span></span><span class="mk-heat" title="medium heat"><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="sr">medium heat</span></span></span></div></li><li class="entry ours" data-dish="pad-see-ew"><div class="entry-body"><span class="ours-tag">Our pick #2</span>
+<span class="line"><span class="dname">Pad see ew</span><span class="leader" aria-hidden="true"></span><span class="dprice">$16</span></span>
+<span class="ddesc">Wide rice noodles stir-fried in dark soy sauce with chicken, egg and Chinese broccoli.</span>
+</div></li><li class="entry" data-dish="pad-thai"><div class="entry-body">
+<span class="line"><span class="dname">Pad thai</span><span class="leader" aria-hidden="true"></span><span class="dprice">$19</span></span>
+<span class="ddesc">Stir-fried rice noodles with egg, tofu, bean sprouts and shrimp, topped with crushed peanuts and lime.</span>
+<span class="marks"><abbr class="mk" title="no gluten ingredients"><span aria-hidden="true">GF</span><span class="sr">no gluten ingredients</span></abbr><span class="mk-heat" title="mild"><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="sr">mild</span></span></span></div></li><li class="entry" data-dish="green-curry"><div class="entry-body">
+<span class="line"><span class="dname">Green curry with chicken</span><span class="leader" aria-hidden="true"></span><span class="dprice">$15</span></span>
+<span class="ddesc">Coconut curry with green chili paste, chicken, Thai eggplant and basil, with rice.</span>
+<span class="marks"><abbr class="mk" title="no gluten ingredients"><span aria-hidden="true">GF</span><span class="sr">no gluten ingredients</span></abbr><span class="mk-heat" title="medium heat"><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="sr">medium heat</span></span></span></div></li></ul>
+</section>
+</article></div>
+            <div class="scene-glass"></div>
+          </div>
+          <div class="scene-close" data-depth="1">
+            <div class="scene-phone">
+              <div class="phone-screen">
+                <p class="phone-h">Your top 3</p>
+                <div class="pickcard phone-card">
+                  <span class="ours-tag">Our pick #1</span>
+                  <div class="line"><span class="dname">Khao soi</span><span class="leader"></span><span class="dprice">$16</span></div>
+                  <p class="why"><b>Why this:</b> Has chicken, noodles and lime, which you like.</p>
+                </div>
+                <div class="phone-ghost"><span class="ours-tag">Our pick #2</span><div class="line"><span class="dname">Pad see ew</span><span class="leader"></span><span class="dprice">$16</span></div></div>
+              </div>
+            </div>
+            <div class="scene-fork"></div>
+          </div>
+        </div>
+        <p class="sr">Picture: a printed Thai menu lies on a restaurant table under a lamp. MyPalette has marked khao soi as “Our pick #1” and pad see ew as #2, and a phone in front shows why: it has chicken, noodles and lime, which you like.</p>
+      </div>
+    </section>
+
+    <div id="app" class="wrap app" aria-live="off"></div>
+    <noscript><div class="wrap"><p class="notice info">The MyPalette app needs JavaScript to run. Everything on this page explains what it does and how to use it.</p></div></noscript>
+
+    <div class="site" data-home>
+      <section class="band how" id="how" aria-labelledby="how-h">
+        <div class="band-in">
+          <p class="eyebrow">How to use MyPalette</p>
+          <h2 id="how-h">Four steps from “what is all this?” to ordering something you’ll enjoy</h2>
+          <ol class="howto">
+            <li>
+              <h3>Tell it your taste</h3>
+              <p>Type the foods you like, the foods you can live with, and the foods you don’t like, separated by commas. Spelling doesn’t matter: “broocli califlur” becomes broccoli and cauliflower. Then add any allergies or diets (peanut allergy, celiac, vegetarian, halal…), how much chili heat you like, whether you usually go for lighter or heartier food, and cuisines you love.</p>
+            </li>
+            <li>
+              <h3>Train it on sample menus</h3>
+              <p>It shows you printed menus from made-up restaurants: a trattoria, a taquería, a ramen bar, a steakhouse and more. On each one it first guesses your top 3, then you tap the 3 dishes you would really order. It learns most from where you and it disagree, and you can watch its score go up. Ten menus is enough; you can stop at any time.</p>
+            </li>
+            <li>
+              <h3>At the restaurant, snap the menu</h3>
+              <p>Sign in with a free account, then take a photo of the menu (or paste its text). MyPalette reads every dish and explains what each one actually is, in plain English, even when the menu uses words you have never seen.</p>
+            </li>
+            <li>
+              <h3>Order with confidence</h3>
+              <p>You get your top 3 with a short reason for each, notes such as “the onions are a garnish here, so you could ask to leave them out”, warnings for anything that clashes with your allergies or diet, and the dishes it skipped and why. Afterwards, tell it what you had and whether you liked it, and it keeps learning.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <aside class="ad-slot" data-ad-slot="home-1" aria-label="Advertisement"></aside>
+
+      <section class="band detail" aria-labelledby="detail-h">
+        <div class="band-in detail-in">
+          <div class="detail-copy">
+            <p class="eyebrow">Up close</p>
+            <h2 id="detail-h">Every pick comes with a reason you can read</h2>
+            <p>MyPalette never just says “try this”. Each suggestion says why, in your own words, and points out anything you said you’d rather not eat, so you know what to ask the waiter.</p>
+            <ol class="callouts">
+              <li><b>The reason.</b> Built from the foods you named and the picks you made while training.</li>
+              <li><b>Foods you’d rather avoid.</b> Where they are in the dish: the main ingredient, cooked in, or a garnish you could leave off.</li>
+              <li><b>Heat and calories at a glance.</b> Chili marks and a rough Light or Hearty guess on every dish.</li>
+            </ol>
+          </div>
+          <figure class="closeup">
+            <div class="closeup-stage">
+              <div class="pickcard closeup-card">
+                <span class="ours-tag">Our pick #1</span>
+                <div class="line"><span class="dname">Khao soi</span><span class="leader" aria-hidden="true"></span><span class="dprice">$16</span></div>
+                <p class="ddesc">Northern Thai curry noodle soup with chicken, soft and crispy egg noodles, pickled greens and lime.</p>
+                <p class="why"><span class="pin" aria-hidden="true">1</span><b>Why this:</b> Has chicken, noodles and lime, which you like; real chili heat, the way you like it.</p>
+                <p class="enote n-muted"><span class="pin" aria-hidden="true">2</span>Has shallots, which you said you can live with.</p>
+                <span class="marks"><span class="pin" aria-hidden="true">3</span><span class="mk mk-cal">Hearty<span class="sr"> (rough calorie guess)</span></span><span class="mk-heat"><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="chili" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.9 1.1c.4-.2.9 0 1 .4.2.4 0 .8-.4 1l-.9.4c.5.5.8 1.2.8 2 0 3.9-4 8.7-10 9.9-.7.1-1.1-.8-.5-1.2 3-2.1 4.4-4.6 5.1-7.1.4-1.5 1.7-2.6 3.3-2.7.4 0 .8 0 1.1.1z"/><path d="M11.6 2.7c-.6-.9-.4-1.9.2-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="sr">medium heat</span></span></span>
+              </div>
+            </div>
+            <figcaption>Real output for an example person who likes chicken, noodles, peanuts and lime, can live with shallots, and enjoys some heat, on the sample Thai menu.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band rules" aria-labelledby="rules-h">
+        <div class="band-in">
+          <p class="eyebrow">What it pays attention to</p>
+          <h2 id="rules-h">Strict where it matters, relaxed where it doesn’t</h2>
+          <ul class="rulegrid">
+            <li><h3>Allergies and diets</h3><p>Strict rules. A dish that likely contains your allergen, or breaks your diet, is never suggested. Unclear dishes get a warning.</p></li>
+            <li><h3>Foods you don’t like</h3><p>Count against a dish by the part they play. A main ingredient counts a lot; a garnish you could leave off counts a little.</p></li>
+            <li><h3>Foods you can live with</h3><p>Not your favourite, but no fuss. They only nudge a dish down slightly, so good matches still come first.</p></li>
+            <li><h3>Calories and heat</h3><p>Tell it if you go lighter or heartier, and how spicy you like it. Every dish gets a rough calorie mark and a chili count.</p></li>
+          </ul>
+          <p class="notice"><strong>Always check with the staff.</strong> Allergy and diet flags are a best guess from the menu and general food knowledge. Kitchens and recipes vary. MyPalette never calls a dish safe, and it is not medical advice.</p>
+        </div>
+      </section>
+
+      <section class="band faq" id="faq" aria-labelledby="faq-h">
+        <div class="band-in">
+          <p class="eyebrow">Questions</p>
+          <h2 id="faq-h">Frequently asked questions</h2>
+          <div class="faqlist">
+            <details open><summary>Is MyPalette free?</summary><p>Yes. Setting up your taste, training on the sample menus and your profile are free and work without an account. Reading a real menu photo needs a free account, because it uses an AI model, and there is a daily limit.</p></details>
+            <details><summary>Do I need to sign in?</summary><p>Not to start. Signed out, everything stays in your browser on this device. Signing in lets you read menu photos and keeps your profile in sync across your devices.</p></details>
+            <details><summary>Can I rely on it for food allergies?</summary><p>It treats allergies and diets as strict rules and never suggests a dish that likely breaks them, but it reads the menu, not the kitchen. Recipes change and photos can be misread, so always confirm with the staff before you order. It is not medical advice.</p></details>
+            <details><summary>What is the difference between “don’t like” and “can live with”?</summary><p>Foods you don’t like count clearly against a dish, more when they are the main ingredient and less when they are a garnish you could leave off. Foods you can live with only nudge a dish down a little: use it for things you would rather skip but will happily eat.</p></details>
+            <details><summary>How does it estimate calories?</summary><p>From what the dish is: how rich it is, whether it is fried, steamed or fresh, its starch, its main protein and the course. That gives a rough Light, middle or Hearty guess, not a calorie count. If you say you prefer lighter food, light dishes move up and heavy ones move down.</p></details>
+            <details><summary>Does it keep my menu photos?</summary><p>No. The photo is shrunk on your phone, sent to be read, and not stored. The dishes it read are kept in your menu history so you can come back to them. See the <a href="privacy.html">privacy policy</a> for the details.</p></details>
+            <details><summary>Which cuisines and languages does it understand?</summary><p>The sample menus cover more than 14 cuisines at every price level. Photos of real menus work for most cuisines, and menus in other languages usually work too: each dish gets a plain English explanation.</p></details>
+            <details><summary>How does it learn what I like?</summary><p>Each dish is described by features such as cuisine, main protein, cooking method, heat, richness and ingredients. Your answers set a starting point, and every pick on a sample menu or rating of a real meal adjusts how much each feature matters to you. The learning runs in your browser.</p></details>
+            <details><summary>Does it work on my phone?</summary><p>Yes. MyPalette is a website that works in current browsers on iPhone, Android and computers. You can add it to your home screen to open it like an app.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ad-slot" data-ad-slot="home-2" aria-label="Advertisement"></aside>
+    </div>
   </main>
 
-  <nav class="tabs" aria-label="Main">
-    <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
-    <a href="#/menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Read menu</span></a>
-    <a href="#/train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>Train</span></a>
-    <a href="#/you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>You</span></a>
-  </nav>
-
-  <footer class="foot wrap">
-    <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/ngcoding10/mypalette/issues">Feedback</a>
+  <footer class="foot">
+    <div class="foot-in">
+      <a class="brand small-brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a>
+      <p class="foot-line">Know what to order, wherever you eat.</p>
+      <nav class="foot-links" aria-label="Site"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/ngcoding10/mypalette/issues">Feedback</a></nav>
+    </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="sr" id="sr-live" aria-live="polite"></div>
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>

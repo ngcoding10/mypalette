@@ -11,17 +11,17 @@ on branch `mypalette` until it is merged.
 ## How it works
 
 - **Intake** (`#/train`, or share `?train=1`), one question per screen:
-  1. *Foods you like* and 2. *Foods you don't like*: one text box each. Type many foods split by commas and
+  1. *Foods you like*, 2. *Foods you can live with* (not a favourite, but no fuss) and 3. *Foods you don't like*: one text box each. Type many foods split by commas and
      press Enter; each becomes a chip. Spelling is corrected against a food dictionary (`js/foods.js`, about
      400 foods with aliases) using the shared `js/fuzzy.js` scorer plus a looser sound-alike check:
      "broocli califlur tometo" becomes broccoli, cauliflower, tomato, even without commas. A corrected chip
      says what was typed; tap it to pick another reading or keep the word as typed. Unknown words are kept
      as typed, marked "not recognised", and matched word for word.
-  3. *Allergies and dietary restrictions*: same input. Recognises peanut, tree nuts, "nut allergy" (both),
+  4. *Allergies and dietary restrictions*: same input. Recognises peanut, tree nuts, "nut allergy" (both),
      shellfish, fish, seafood, gluten / celiac, dairy / lactose, egg, soy, sesame, vegetarian, vegan,
      pescatarian, halal, kosher, no pork, no beef, alcohol, mustard, celery, sulphites, lupin. A food typed
      here ("mushrooms") means avoid it.
-  4. *Heat* and *how adventurous*, and 5. *Cuisines you love* (chips).
+  5. *Heat*, *calories* (lighter, balanced, hearty, no preference) and *how adventurous*, and 6. *Cuisines you love* (chips).
 - **Sample menus**: 26 fictional restaurants (`js/menus.js`), each with a name, a tagline and a print style, across 14+ cuisines and every price level ($ to $$$$),
   offered in a fixed order that covers the most cuisines, proteins, starches and cooking methods first
   (`tools/menu-order.mjs`); menus where little is left after someone's allergies and diet move to the end.
@@ -45,6 +45,11 @@ on branch `mypalette` until it is merged.
   penalty, and the note says so. For a photo, the menu reader gives no roles, so they are guessed from the
   wording ("topped with", "served with", "on the side") and the note says it is a guess. Olive oil is not
   olives, egg noodles are not eggs.
+- **Foods you can live with** are a separate, mild personal feature (`tolerate`, -0.25 per food whatever its role,
+  capped at zero and fitted per person); a food in both lists counts only as tolerated. Dishes get a gentle note.
+- **Calories**: every dish gets a rough band (light, medium, hearty) from its tags (`calorieBand` in `js/learner.js`:
+  richness, frying, starch, protein, course). The calorie answer sets a starting weight on the bands, which are then
+  learned like any other feature; menus show a Light or Hearty mark, explained in the legend as a rough guess.
 - **The learner** (`js/learner.js`, no dependencies): each dish is a set of named features (cuisine, protein,
   method, heat, richness, ingredients...). A person's taste is one weight per feature, fitted as a softmax
   choice model to their picks, plus a pairwise term between each guessed-but-not-picked dish and each pick,
@@ -66,6 +71,19 @@ on branch `mypalette` until it is merged.
   `palette_users/{uid}` in the same document shape as before (the intake map now holds chips). Training
   sessions are shared only with consent, through `paletteShareSession`, anonymously; typed foods are not
   shared (the backend's session format has no field for them).
+
+## Design
+
+- Home (`index.html`) is real HTML, readable without JavaScript: the hero (a sample menu from `js/menus.js` on a
+  lamp-lit table, with the app's real "Our pick" markup), how to use it in four steps, a close-up of one pick and
+  its reasons, what it pays attention to, and an FAQ. The app's own views render into `#app`; elements marked
+  `data-home` show only on the home route. `js/site.js` adds scroll reveals and a small parallax (off with
+  reduced motion).
+- One palette in `css/style.css`: cool porcelain, deep plum, lime for picks, a dark "night table" for scenes; light
+  and dark themes. One interface typeface, Bricolage Grotesque (OFL, `assets/fonts/`); Fraunces stays only inside
+  the printed menus. One light source (upper left), so all shadows fall down and to the right.
+- `.ad-slot` elements mark room for ads between sections; they take no space until something is placed in them.
+- `404.html` is a designed page with absolute `/mypalette/` paths (GitHub Pages serves it at any depth).
 
 ## Run locally
 

@@ -348,7 +348,7 @@ export function summary(model, { likes = 8, dislikes = 6 } = {}) {
 
 // ───────── Why this, why not ─────────
 // Foods that read better in the plural ("Has mushrooms"); the rest stay as they are ("Has cilantro").
-const COUNTABLE = new Set(['mushroom', 'olive', 'onion', 'tomato', 'peanut', 'pepper', 'bell pepper', 'caper', 'anchovy', 'egg', 'bean', 'chickpea', 'lentil', 'pea', 'pickle', 'raisin', 'walnut', 'almond', 'cashew', 'pistachio', 'nut', 'radish', 'carrot', 'potato', 'beet', 'bean sprout', 'clam', 'mussel', 'oyster', 'scallop', 'crouton', 'date', 'fig', 'cherry', 'berry', 'strawberry', 'apple', 'noodle', 'chili pepper', 'jalapeno', 'cornichon', 'sausage']);
+const COUNTABLE = new Set(['mushroom', 'olive', 'onion', 'shallot', 'tomato', 'peanut', 'pepper', 'bell pepper', 'caper', 'anchovy', 'egg', 'bean', 'chickpea', 'lentil', 'pea', 'pickle', 'raisin', 'walnut', 'almond', 'cashew', 'pistachio', 'nut', 'radish', 'carrot', 'potato', 'beet', 'bean sprout', 'clam', 'mussel', 'oyster', 'scallop', 'crouton', 'date', 'fig', 'cherry', 'berry', 'strawberry', 'apple', 'noodle', 'chili pepper', 'jalapeno', 'cornichon', 'sausage']);
 function noun(label) {
   const l = String(label).toLowerCase();
   if (!COUNTABLE.has(l)) return { text: l, many: /s$/.test(l) && !/ss$/.test(l) };

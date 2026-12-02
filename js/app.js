@@ -42,8 +42,15 @@ const safetyNote = () => `<div class="notice" role="note"><strong>Check with the
 const params = new URLSearchParams(location.search);
 if (params.has('train') && !location.hash) history.replaceState(null, '', `${location.pathname}${location.search}#/train`);
 let route = '';
-function currentRoute() { return (location.hash.replace(/^#\/?/, '') || 'home').split('/'); }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); });
+// "#/menu" is a route; a plain "#how" or "#faq" is an anchor on the home page
+function currentRoute() { return location.hash.startsWith('#/') || location.hash === '#' ? (location.hash.slice(2) || 'home').split('/') : ['home']; }
+window.addEventListener('hashchange', () => {
+  const was = route;
+  render();
+  const anchor = !location.hash.startsWith('#/') && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (anchor) { if (was !== 'home') anchor.scrollIntoView(); return; }
+  window.scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true });
+});
 
 const ui = {
   editIntake: false,
@@ -65,43 +72,41 @@ function render() {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   document.body.classList.toggle('has-bar', false);
+  // the explanatory page (hero, how it works, FAQ) is static HTML; it shows only on the home route
+  for (const el of document.querySelectorAll('[data-home]')) el.hidden = name !== 'home' && name in VIEWS;
+  document.body.dataset.route = name in VIEWS ? name : 'home';
+  if (name === 'home' || !(name in VIEWS)) heroCta();
   if (name !== 'intake' && name !== 'train' && S.get().intake && S.get().draft) S.update((st) => { st.draft = null; }, { retrain: false, sync: false });
-  const view = { home: viewHome, train: viewTrain, intake: viewIntake, menu: viewMenu, meal: () => viewMeal(arg), you: viewYou }[name] ?? viewHome;
+  const view = name === 'meal' ? () => viewMeal(arg) : VIEWS[name] ?? viewHome;
   app.innerHTML = view();
   document.body.classList.toggle('has-bar', !!document.getElementById('bar'));
   afterRender?.(); afterRender = null;
   document.title = { home: 'MyPalette · know what to order', train: 'Train · MyPalette', intake: 'About you · MyPalette', menu: 'Read a menu · MyPalette', meal: 'Your top 3 · MyPalette', you: 'You · MyPalette' }[name] ?? 'MyPalette';
 }
 let afterRender = null;
+const VIEWS = { home: () => viewHome(), train: () => viewTrain(), intake: () => viewIntake(), menu: () => viewMenu(), meal: null, you: () => viewYou() };
 
 // ───────── home ─────────
 function viewHome() {
   const s = S.get(), st = S.stats();
-  const model = S.getModel();
-  const likes = summary(model).likes.slice(0, 6);
-  const status = !s.intake
-    ? `<div class="card"><h2>Start in a minute</h2><p class="muted">Tell it the foods you like and don’t, any allergies, and how much heat you like. Then on 10 sample menus it shows its top 3 for you, you pick yours, and it learns from the difference.</p><a class="btn primary block" href="#/train">Teach it what you like</a></div>`
-    : `<div class="card"><div class="row"><div class="grow"><div class="muted small">Your palette</div><div class="stat">${st.rounds} ${st.rounds === 1 ? 'menu' : 'menus'}</div></div>${st.rounds ? `<div><div class="muted small">Picks it guessed</div><div class="stat">${pct(st.share)}</div></div>` : ''}</div>
-       ${likes.length ? `<p class="muted small" style="margin-top:10px">Leaning towards</p><div class="chips">${likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('')}</div>` : '<p class="muted">Do a few rounds so it can learn what you like.</p>'}
-       <div class="row" style="margin-top:14px"><a class="btn" href="#/train">${S.phase() === 'round' ? 'Continue the menus' : 'See your training'}</a><a class="btn quiet" href="#/you">Your profile</a></div></div>`;
-  return `
-  <section class="hero">
-    <h1>Know what to order.</h1>
-    <p>Snap a menu and get the 3 dishes you will most likely enjoy, with everything else explained in plain words.</p>
-  </section>
-  <div class="actions">
-    <a class="btn primary big" href="#/menu">${ICON.camera} Read a menu</a>
-    <a class="btn big" href="#/train">${ICON.spark} ${s.intake ? 'Train my palette' : 'Teach it what I like'}</a>
-  </div>
-  <div class="section">${status}</div>
-  <section class="section">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li>Type the foods you like and don’t, your allergies and diet, and how much heat you like. Typos are fine.</li>
-      <li>On 10 sample menus it shows its top 3 for you, then you pick yours. It learns from the difference, and you see its score climb.</li>
-      <li>At a restaurant, take a photo of the menu. You get your top 3, why, and what every dish actually is.</li>
-    </ol>
+  if (!s.intake) return ''; // the static hero already has the one call to action
+  const likes = summary(S.getModel()).likes.slice(0, 6);
+  return `<section class="card status" aria-labelledby="st-h">
+    <div class="status-head"><h2 id="st-h">Your palette</h2><a class="textlink" href="#/you">Profile</a></div>
+    <dl class="stats"><div><dt>Sample menus</dt><dd>${st.rounds}</dd></div>${st.rounds ? `<div><dt>Picks it guessed</dt><dd>${pct(st.share)}</dd></div>` : ''}</dl>
+    ${likes.length ? `<p class="muted small">Leaning towards</p><div class="chips">${likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('')}</div>` : '<p class="muted">Do a few sample menus so it can learn what you like.</p>'}
+    <p class="status-more"><a class="btn" href="#/train">${S.phase() === 'round' ? 'Continue the sample menus' : 'Train it more'}</a></p>
   </section>`;
+}
+
+/** The hero's one call to action: set up first, then reading a menu. */
+function heroCta() {
+  const cta = document.getElementById('hero-cta'), note = document.getElementById('hero-note');
+  if (!cta) return;
+  const ready = !!S.get().intake;
+  cta.href = ready ? '#/menu' : '#/train';
+  cta.querySelector('span').textContent = ready ? 'Read a menu' : 'Teach it your taste';
+  if (note) note.textContent = ready ? 'Your palette is saved in this browser. Snap a menu when you sit down.' : 'About a minute to set up. No account needed to start.';
 }
 
 // ───────── chip inputs: likes, dislikes, allergies and diets, cuisines ─────────
@@ -456,8 +461,7 @@ function viewReading() {
   const t = Math.floor((Date.now() - r.started) / 1000);
   const step = t < 2 ? 0 : t < 9 ? 1 : t < 22 ? 2 : 3;
   return `<div class="card reading" aria-busy="true">
-    ${r.preview ? `<img class="preview" src="${r.preview}" alt="The menu photo being read">` : ''}
-    <div class="spinner" aria-hidden="true"></div>
+    <div class="scan">${r.preview ? `<img src="${r.preview}" alt="The menu photo being read">` : '<span class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'}</div>
     <h2>Reading the menu…</h2>
     <p class="muted" id="elapsed">${t} seconds. Usually 10 to 30, longer for big menus.</p>
     <ol class="progress">${READ_STEPS.map((x, k) => `<li class="${k < step ? 'done' : k === step ? 'now' : ''}">${k < step ? '✓ ' : ''}${x}</li>`).join('')}</ol>
@@ -467,7 +471,15 @@ function viewReading() {
 let readingTimer = null;
 function tickReading() {
   clearInterval(readingTimer);
-  readingTimer = setInterval(() => { if (ui.reading?.status === 'working' && route === 'menu') render(); else clearInterval(readingTimer); }, 1000);
+  // update the clock and the steps in place, so the scanning animation and the photo are not redrawn
+  readingTimer = setInterval(() => {
+    if (ui.reading?.status !== 'working' || route !== 'menu') { clearInterval(readingTimer); return; }
+    const card = app.querySelector('.reading');
+    if (!card || (ui.reading.preview && !card.querySelector('.scan img'))) { render(); return; }
+    const fresh = document.createElement('div'); fresh.innerHTML = viewReading();
+    card.querySelector('#elapsed').replaceWith(fresh.querySelector('#elapsed'));
+    card.querySelector('.progress').replaceWith(fresh.querySelector('.progress'));
+  }, 1000);
 }
 
 async function startReading({ file = null, text = '' }) {
@@ -661,7 +673,7 @@ function viewYou() {
     : `<p class="muted">Optional. Signing in lets you read menu photos and keeps your profile across devices.</p>${signInBlock()}`;
   return `
   <h1>${i?.name ? esc(i.name) : 'You'}</h1>
-  <div class="card">
+  <div class="card"><h2 class="sr">Your palette</h2>
     <div class="row"><div class="grow"><div class="muted small">Sample menus</div><div class="stat">${st.rounds}</div></div><div class="grow"><div class="muted small">Picks guessed</div><div class="stat">${st.rounds ? pct(st.share) : '–'}</div></div><div class="grow"><div class="muted small">Meals rated</div><div class="stat">${st.feedback}</div></div></div>
     <h3 style="margin-top:12px">Leaning towards</h3><div class="chips">${sm.likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('') || '<span class="muted small">Nothing clear yet. Do a few rounds.</span>'}</div>
     ${sm.dislikes.length ? `<h3 style="margin-top:12px">Less keen on</h3><div class="chips">${sm.dislikes.map((l) => `<span class="chip bad">${esc(l)}</span>`).join('')}</div>` : ''}
