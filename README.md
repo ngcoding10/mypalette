@@ -89,7 +89,7 @@ Icons and the share image: `NODE_PATH=$(npm root -g) node tools/make-assets.cjs`
   and the root paths in `404.html`.
 - **Analytics and error monitoring**: `GA_ID` and `SENTRY_DSN` in `js/analytics.js` (empty = nothing loads). They load
   after the page is idle, with Google Consent Mode v2 defaulting to "denied" in the EEA, UK and Switzerland.
-- **Contact email**: `CONTACT_EMAIL_TBD` in `contact.html` (marked with a comment).
+- **Contact email**: set in `contact.html` (marked with a comment).
 - **Firebase** starts only for people who signed in on this browser before (`mypalette.cloud` in localStorage), or
   when someone opens Read menu or You. The home page and training never load it.
 - **Daily menu reads in the browser**: `DAILY_SCAN_LIMIT` in `js/cloud.js` (10 per person per day). This is a
