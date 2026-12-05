@@ -115,6 +115,9 @@ Icons and the share image: `NODE_PATH=$(npm root -g) node tools/make-assets.cjs`
 - **Contact email**: `CONTACT_EMAIL_TBD` in `contact.html` (marked with a comment).
 - **Firebase** starts only for people who signed in on this browser before (`mypalette.cloud` in localStorage), or
   when someone opens Read menu or You. The home page and training never load it.
+- **Content-Security-Policy**: a `<meta>` near the top of every page allows no plugins, no `<base>` and form posts to
+  this site only. It deliberately does not limit scripts, styles or connections, so sign-in, ads and analytics load as
+  before. If you ever add `script-src`, allow the inline start-up script in `index.html` by its hash.
 - **Daily menu reads in the browser**: `DAILY_SCAN_LIMIT` in `js/cloud.js` (10 per person per day). This is a
   courtesy limit only; the real limit has to be enforced by the `paletteReadMenu` Cloud Function.
 
