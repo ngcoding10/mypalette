@@ -112,7 +112,7 @@ Icons and the share image: `NODE_PATH=$(npm root -g) node tools/make-assets.cjs`
   and the root paths in `404.html`.
 - **Analytics and error monitoring**: `GA_ID` and `SENTRY_DSN` in `js/analytics.js` (empty = nothing loads). They load
   after the page is idle, with Google Consent Mode v2 defaulting to "denied" in the EEA, UK and Switzerland.
-- **Contact email**: `CONTACT_EMAIL_TBD` in `contact.html` (marked with a comment).
+- **Contact email**: there isn't one yet, so `contact.html` leaves its Email section out (bugs go to GitHub issues, data requests to the You page). The comment in `contact.html` shows the two lines to put back with the real address.
 - **Firebase** starts only for people who signed in on this browser before (`mypalette.cloud` in localStorage), or
   when someone opens Read menu or You. The home page and training never load it.
 - **Content-Security-Policy**: a `<meta>` near the top of every page allows no plugins, no `<base>` and form posts to
