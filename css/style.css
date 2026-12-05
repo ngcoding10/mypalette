@@ -81,7 +81,7 @@ main:focus { outline: none; }
 /* ───────── header and navigation ───────── */
 .top { position: relative; z-index: 30; }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 14px 16px 10px; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font: 800 22px/1 var(--ui); letter-spacing: -.03em; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font: 800 22px/1 var(--ui); letter-spacing: -.03em; padding-block: 7px; margin-block: -7px; } /* 44 px tall to tap, same place on screen */
 .brand:hover { color: var(--ink); }
 .mark { width: 30px; height: 30px; flex: none; transition: transform .5s var(--ease); }
 .brand:hover .mark { transform: rotate(-35deg); }
@@ -123,7 +123,7 @@ main:focus { outline: none; }
 label.btn { cursor: pointer; position: relative; }
 label.btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.textlink { font-weight: 650; color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.textlink { font-weight: 650; color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; padding-block: 9px; margin-block: -9px; } /* 44 px tall to tap, same place on screen */
 
 /* ───────── home: the hero, a table under one lamp ───────── */
 .hero { padding: 4px 12px 0; }
@@ -293,11 +293,11 @@ body[data-route="home"] .app { margin-top: 20px; }
 /* footer */
 .foot { margin-top: 64px; border-top: 1px solid var(--line); }
 .foot-in { max-width: 1120px; margin: 0 auto; padding: 26px 16px 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
-.small-brand { font-size: 18px; }
+.small-brand { font-size: 18px; padding-block: 10px; margin-block: -10px; }
 .small-brand .mark { width: 24px; height: 24px; }
 .foot-line { margin: 0; color: var(--ink-2); font-size: 15px; flex: 1 1 200px; }
 .foot-links { display: flex; gap: 6px 20px; flex-wrap: wrap; }
-.foot-links a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 8px 0; }
+.foot-links a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 11px 2px; margin: -3px -2px; } /* 44 px to tap, same place on screen */
 .foot-links a:hover { color: var(--accent); }
 
 /* ───────── chips and choices ───────── */
@@ -354,7 +354,7 @@ label.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: va
 .ce-main:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 999px; }
 .ce-label { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
 .ce-note { font-size: 12px; color: var(--ink-2); }
-.ce-x { all: unset; cursor: pointer; width: 38px; display: grid; place-items: center; font-size: 20px; color: var(--ink-2); border-radius: 999px; }
+.ce-x { all: unset; cursor: pointer; width: 44px; display: grid; place-items: center; font-size: 20px; color: var(--ink-2); border-radius: 999px; }
 .ce-x:hover { color: var(--warn); }
 .ce-x:focus-visible { outline: 3px solid var(--focus); }
 .ce.fixed { background: var(--caution-soft); }
@@ -365,11 +365,11 @@ label.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: va
 .ce.open { border-color: var(--accent); border-style: solid; }
 .fix { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); animation: rise .3s var(--ease) both; }
 .fix p { margin: 0; }
-.chip.pickable { border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; font: 650 15px/1.2 var(--ui); min-height: 40px; color: var(--ink); }
+.chip.pickable { border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; font: 650 15px/1.2 var(--ui); min-height: 44px; color: var(--ink); }
 .chip.pickable:hover { border-color: var(--accent); }
 .chip.rule { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .chip.unknown { font-style: italic; }
-.btn.small-btn { min-height: 42px; padding: 6px 12px; font-size: 15px; }
+.btn.small-btn { min-height: 44px; padding: 6px 12px; font-size: 15px; }
 
 /* ───────── training ───────── */
 .roundhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 2px; }
@@ -688,5 +688,5 @@ span.check { position: absolute; left: 12px; top: 14px; width: 26px; height: 26p
 .mark circle:nth-child(4) { fill: var(--mark-3); } .mark circle:nth-child(5) { fill: var(--mark-4); }
 /* simple footers on the text pages (links directly inside .foot) */
 .doc .foot, .foot:not(:has(.foot-in)) { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 48px; padding-top: 18px; }
-.foot > a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 8px 0; }
+.foot > a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 11px 2px; margin: -3px -2px; }
 .foot > a:hover { color: var(--accent); }
