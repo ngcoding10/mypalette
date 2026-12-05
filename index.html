@@ -29,21 +29,41 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MyPalette">
-  <link rel="modulepreload" href="js/app.js">
-  <link rel="modulepreload" href="js/store.js">
-  <link rel="modulepreload" href="js/menus.js">
-  <link rel="modulepreload" href="js/schema.js">
-  <link rel="modulepreload" href="js/rules.js">
-  <link rel="modulepreload" href="js/foods.js">
-  <link rel="modulepreload" href="js/fuzzy.js">
-  <link rel="modulepreload" href="js/learner.js">
-  <link rel="modulepreload" href="js/roles.js">
-  <link rel="modulepreload" href="js/menu-view.js">
-  <link rel="modulepreload" href="js/cloud.js">
-  <link rel="modulepreload" href="js/config.js">
-  <link rel="modulepreload" href="js/core.js">
-  <link rel="modulepreload" href="js/photo.js">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Starts the app (js/app.js). The home page is plain HTML, so a first-time visitor reads it without the app's code
+    // (about 110 KB): that loads once the page itself has loaded, or as soon as they open a part of the app, and never
+    // competes with the first paint. Links into the app (#/train, ?train=1) and people with answers saved in this browser
+    // need the app on the first screen, so for them it is fetched straight away, next to the stylesheet.
+    // MODULES only speeds loading up (a file missing from it still loads, a step later). This script is inline so it can
+    // run before the stylesheet arrives: a Content-Security-Policy with script-src would have to allow it by its hash.
+    (() => {
+      const MODULES = ['app', 'store', 'menus', 'schema', 'rules', 'foods', 'fuzzy', 'learner', 'roles', 'menu-view', 'cloud', 'config', 'core', 'photo'];
+      let started = null, ready = false;
+      function start() {
+        if (started) return started;
+        // the whole module tree at once, instead of one level of imports at a time
+        for (const m of MODULES) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `js/${m}.js` }));
+        // the app draws into the page, so it runs once the page has been read
+        const parsed = document.readyState === 'loading' ? new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true })) : Promise.resolve();
+        started = parsed.then(() => import('./js/app.js')).then(() => { ready = true; });
+        return started;
+      }
+      const inApp = () => location.hash.startsWith('#/') && location.hash.length > 2;
+      const query = new URLSearchParams(location.search);
+      let saved = true;
+      try { saved = localStorage.getItem('mypalette.state.v1') !== null || localStorage.getItem('mypalette.cloud') !== null; } catch (e) { /* storage blocked: start at once */ }
+      if (saved || inApp() || query.has('train') || query.has('emulator')) { start(); return; }
+      // a part of the app opened before its code arrived: show it from the top, as the app's own router does
+      addEventListener('hashchange', function first() {
+        if (!ready && !inApp()) return;
+        removeEventListener('hashchange', first);
+        if (!ready) start().then(() => { scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); });
+      });
+      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 200));
+      if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -228,7 +248,6 @@
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="sr" id="sr-live" aria-live="polite"></div>
-  <script type="module" src="js/app.js"></script>
   <script type="module" src="js/site.js"></script>
   <script type="module" src="js/analytics.js"></script>
 </body>

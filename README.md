@@ -79,6 +79,11 @@ on branch `mypalette` until it is merged.
   its reasons, what it pays attention to, and an FAQ. The app's own views render into `#app`; elements marked
   `data-home` show only on the home route. `js/site.js` adds scroll reveals and a small parallax (off with
   reduced motion).
+- **Start-up**: a short inline script in the `<head>` of `index.html` starts `js/app.js`. A first-time visitor on the
+  home page gets the app's modules (about 110 KB) only after the page has loaded, or as soon as they open a route, so
+  they never slow the first paint. Links into the app (`#/train`, `?train=1`) and anyone with answers saved in this
+  browser get them at once, preloaded next to the stylesheet. When you add a module to `js/`, add it to `MODULES`
+  there (a missing one still loads, just a step later).
 - One palette in `css/style.css`: cool porcelain, deep plum, lime for picks, a dark "night table" for scenes; light
   and dark themes. One interface typeface, Bricolage Grotesque (OFL, `assets/fonts/`); Fraunces stays only inside
   the printed menus. One light source (upper left), so all shadows fall down and to the right.
