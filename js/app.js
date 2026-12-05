@@ -51,6 +51,8 @@ window.addEventListener('hashchange', () => {
   if (anchor) { if (was !== 'home') anchor.scrollIntoView(); return; }
   window.scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true });
 });
+// "Skip to content" moves focus without changing the address: a plain #main would open the home route
+document.querySelector('.skip')?.addEventListener('click', (e) => { e.preventDefault(); document.getElementById('main').focus(); });
 
 const ui = {
   editIntake: false,
@@ -198,6 +200,12 @@ function addChips(field) {
   return found.length;
 }
 const announce = (t) => { const el = document.getElementById('sr-live'); if (el) el.textContent = t; };
+/** After a chip changes, keep focus in its box: on chip i (or the last one); with no chips left, on the box's text field, but only from the keyboard (a tap would open the phone keyboard). */
+function focusChip(field, i, fromKeyboard = false) {
+  const box = document.getElementById(`box-${field}`);
+  const chips = box?.querySelectorAll('.ce-main') ?? [];
+  (chips[Math.min(i, chips.length - 1)] ?? (fromKeyboard ? box?.querySelector('input') : null))?.focus();
+}
 const addPending = () => { for (const f of Object.keys(FIELDS)) addChips(f); };
 
 function heatBlock(d) {
@@ -758,11 +766,14 @@ app.addEventListener('click', (e) => {
   else if (a === 'train-more') { S.trainMore(); ui.reveal = null; render(); window.scrollTo(0, 0); }
   else if (a === 'skip-menu') { S.skipMenu(); render(); window.scrollTo(0, 0); }
   else if (a === 'chip-add') addChips(field);
-  else if (a === 'chip-remove') { const i = Number(el.dataset.i); setDraft((d) => { d[field].splice(i, 1); }); ui.fix = null; rerenderBox(field); }
-  else if (a === 'chip-tap') { const i = Number(el.dataset.i); ui.fix = ui.fix?.field === field && ui.fix.i === i ? null : { field, i }; rerenderBox(field); document.querySelector(`#box-${field} .fix button`)?.focus(); }
-  else if (a === 'chip-choose' && ui.fix) { const { i } = ui.fix; setDraft((d) => { d[field][i] = { t: d[field][i].t, k: el.dataset.k, s: 'ok' }; }); ui.fix = null; rerenderBox(field); }
-  else if (a === 'chip-keep' && ui.fix) { const { i } = ui.fix; setDraft((d) => { d[field][i] = { t: d[field][i].t, k: null, s: 'unknown' }; }); ui.fix = null; rerenderBox(field); }
-  else if (a === 'chip-close') { ui.fix = null; rerenderBox(field ?? el.closest('.chipbox')?.dataset.field); }
+  else if (a === 'chip-remove') { const i = Number(el.dataset.i); setDraft((d) => { d[field].splice(i, 1); }); ui.fix = null; rerenderBox(field); focusChip(field, i, e.detail === 0); }
+  else if (a === 'chip-tap') {
+    const i = Number(el.dataset.i); ui.fix = ui.fix?.field === field && ui.fix.i === i ? null : { field, i }; rerenderBox(field);
+    if (ui.fix) document.querySelector(`#box-${field} .fix button`)?.focus(); else focusChip(field, i);
+  }
+  else if (a === 'chip-choose' && ui.fix) { const { i } = ui.fix; setDraft((d) => { d[field][i] = { t: d[field][i].t, k: el.dataset.k, s: 'ok' }; }); ui.fix = null; rerenderBox(field); focusChip(field, i); }
+  else if (a === 'chip-keep' && ui.fix) { const { i } = ui.fix; setDraft((d) => { d[field][i] = { t: d[field][i].t, k: null, s: 'unknown' }; }); ui.fix = null; rerenderBox(field); focusChip(field, i); }
+  else if (a === 'chip-close') { const box = field ?? el.closest('.chipbox')?.dataset.field, i = ui.fix?.i ?? 0; ui.fix = null; rerenderBox(box); focusChip(box, i); }
   else if (a === 'wiz-back') wizardNext(el.closest('form'), true);
   else if (a === 'discard') { S.update((s) => { s.draft = null; }, { retrain: false, sync: false }); ui.fix = null; }
   else if (a === 'google') {
@@ -790,6 +801,13 @@ app.addEventListener('click', (e) => {
 });
 
 app.addEventListener('keydown', (e) => {
+  // Escape closes an open "did you mean" panel and goes back to its chip
+  if (e.key === 'Escape' && ui.fix && e.target.closest?.(`#box-${ui.fix.field}`)) {
+    e.preventDefault();
+    const { field: box, i } = ui.fix;
+    ui.fix = null; rerenderBox(box); focusChip(box, i);
+    return;
+  }
   const field = e.target.dataset?.chipInput;
   if (!field) return;
   if (e.key === 'Enter') { e.preventDefault(); addChips(field); }
