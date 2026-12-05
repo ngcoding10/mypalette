@@ -140,9 +140,11 @@ function chipHtml(c, field, i) {
   const label = chipLabel(c, kind);
   const allergy = kind === 'restriction' && entryOf(c.k, 'restriction')?.spec.A;
   const cls = c.s === 'unknown' ? 'unknown' : c.s === 'fixed' ? 'fixed' : '';
-  const note = c.s === 'unknown' ? '<span class="ce-note">not recognised</span>' : c.s === 'fixed' ? `<span class="ce-note">from “${esc(c.t)}”</span>` : '';
+  const note = c.s === 'unknown' ? ' <span class="ce-note">not recognised</span>' : c.s === 'fixed' ? ` <span class="ce-note">from “${esc(c.t)}”</span>` : '';
+  // the button's name is its visible text plus a hint for screen readers, so voice control can say what is on screen
+  const hint = `<span class="sr">${c.s === 'fixed' ? ', spelling corrected' : ''}. Tap to change</span>`;
   const open = ui.fix?.field === field && ui.fix.i === i;
-  return `<li class="ce ${cls} ${allergy ? 'allergy' : ''} ${open ? 'open' : ''}"><button type="button" class="ce-main" data-action="chip-tap" data-field="${field}" data-i="${i}" aria-expanded="${open}" aria-label="${esc(label)}${c.s === 'fixed' ? `, corrected from ${esc(c.t)}` : c.s === 'unknown' ? ', not recognised' : ''}. Tap to change"><span class="ce-label">${esc(label)}</span>${note}</button><button type="button" class="ce-x" data-action="chip-remove" data-field="${field}" data-i="${i}" aria-label="Remove ${esc(label)}">×</button></li>`;
+  return `<li class="ce ${cls} ${allergy ? 'allergy' : ''} ${open ? 'open' : ''}"><button type="button" class="ce-main" data-action="chip-tap" data-field="${field}" data-i="${i}" aria-expanded="${open}"><span class="ce-label">${esc(label)}</span>${note}${hint}</button><button type="button" class="ce-x" data-action="chip-remove" data-field="${field}" data-i="${i}" aria-label="Remove ${esc(label)}">×</button></li>`;
 }
 
 function fixPanel(field) {
