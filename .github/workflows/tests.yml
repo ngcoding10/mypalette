@@ -1,0 +1,28 @@
+name: Tests
+
+# Runs the unit tests (npm test) on every push and pull request, so a change that breaks them
+# shows a red cross on GitHub before it's merged. GitHub Pages publishes the site from the
+# branch on its own, so this doesn't stop a push from going live: check for the cross first.
+# The browser checks in tools/e2e.cjs need Playwright and stay a manual step (see README).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run the unit tests
+        run: npm test

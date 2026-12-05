@@ -103,6 +103,9 @@ Intake, training and learning work fully signed out. To try the signed-in parts,
 `http://localhost:8000/?emulator`.
 
 End-to-end (global Playwright): `NODE_PATH=$(npm root -g) node tools/e2e.cjs [--emulator]`.
+GitHub runs `npm test` on every push and pull request (`.github/workflows/tests.yml`) and shows a
+red cross if a test fails. It can't stop a push from going live, so check it before merging; the
+end-to-end checks are still run by hand.
 Icons and the share image: `NODE_PATH=$(npm root -g) node tools/make-assets.cjs`.
 
 ## Site settings (one place each)
