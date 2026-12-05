@@ -374,6 +374,7 @@ label.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: va
 /* ───────── training ───────── */
 .roundhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 2px; }
 .roundhead .muted { font-size: 14.5px; white-space: nowrap; }
+.roundhead h1 { font: inherit; letter-spacing: inherit; margin: 0; } /* "Menu 3 of 10" is the round's heading, in small type */
 .progressbar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 4px 0 14px; }
 .progressbar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .6s var(--ease); }
 .scoreline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--ink-2); margin: 4px 0 12px; }

@@ -296,7 +296,7 @@ function viewTrain() {
   afterRender = () => { renderBar(); document.body.classList.add('has-bar'); };
   const head = { name: menu.name, tagline: menu.tagline, kicker: kickerOf(menu), style: menu.style };
   return `
-  <div class="roundhead"><span class="muted small">Menu ${n} of ${of}</span><button class="btn quiet small-btn" type="button" data-action="stop">Finish</button></div>
+  <div class="roundhead"><h1 class="muted small">Menu ${n} of ${of}</h1><button class="btn quiet small-btn" type="button" data-action="stop">Finish</button></div>
   <div class="progressbar" aria-hidden="true"><i style="width:${Math.round(((n - 1) / of) * 100)}%"></i></div>
   ${st.rounds ? `<p class="scoreline small">So far it has guessed <b>${st.got} of your ${st.of}</b> picks.${scoreDots(st)}</p>` : ''}
   <section class="guesscard" aria-labelledby="g-h">
@@ -393,6 +393,7 @@ function viewReveal(roundId) {
   const head = got === of ? `It guessed all ${of} of your picks.` : got ? `It guessed ${got} of your ${of}.` : `It guessed none of your ${of}.`;
   const trend = st.rounds >= 6 ? `<p class="small muted" style="margin:6px 0 0">First 3 menus: ${pct(st.first)} of picks guessed. Last 3: ${pct(st.last)}.</p>` : '';
   return `
+  <h1 class="sr">How it did on ${esc(menu.name)}</h1>
   <div class="verdict ${got ? 'hit' : 'miss'}" role="status">
     <div class="score-big" aria-hidden="true">${got}<span>/${of}</span></div>
     <div><h2>${head}</h2><p class="muted" style="margin:0">${got ? 'It learns from the ones it missed too.' : 'A miss teaches it the most.'}</p></div>
@@ -428,7 +429,7 @@ function viewTrainDone() {
   return `
   <h1>${st.rounds ? 'Your palette is ready' : 'Ready when you are'}</h1>
   <p class="muted">${st.rounds ? `Over ${st.rounds} ${st.rounds === 1 ? 'menu' : 'menus'} it guessed <b>${st.got} of your ${st.of}</b> picks (${pct(st.share)}).${st.rounds >= 6 ? ` First 3 menus ${pct(st.first)}, last 3 ${pct(st.last)}.` : ''}` : 'Your answers are saved. It will lean on them until you do a few menus.'} It keeps learning from the real meals you rate.</p>
-  <div class="card"><h3>What it thinks you like</h3><div class="chips">${sm.likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('') || '<span class="muted small">Nothing clear yet</span>'}</div>
+  <div class="card"><h2 class="sr">Your palette</h2><h3>What it thinks you like</h3><div class="chips">${sm.likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('') || '<span class="muted small">Nothing clear yet</span>'}</div>
   ${sm.dislikes.length ? `<h3 style="margin-top:14px">And less so</h3><div class="chips">${sm.dislikes.map((l) => `<span class="chip bad">${esc(l)}</span>`).join('')}</div>` : ''}</div>
   <div class="actions section"><a class="btn primary big" href="#/menu">${ICON.camera} Read a real menu</a>
   ${left > 0 && S.menusLeft() > 0 ? `<button class="btn block" type="button" data-action="train-more">Do more sample menus (${Math.min(left, S.menusLeft())} left)</button>` : ''}
