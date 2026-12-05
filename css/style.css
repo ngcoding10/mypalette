@@ -633,7 +633,7 @@ span.check { position: absolute; left: 12px; top: 14px; width: 26px; height: 26p
 .yours { display: block; font: 800 12px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--pacc); margin-top: 6px; }
 .yours:empty { display: none; }
 .entry.on .entry-body { background: var(--ptint); }
-.entry.blocked .dname, .entry.blocked .ddesc, .entry.blocked .dprice, .entry.blocked .marks { opacity: .72; }
+.entry.blocked .dname, .entry.blocked .ddesc, .entry.blocked .dprice, .entry.blocked .marks { opacity: .85; } /* dimmed, but still 4.5:1 on every menu paper */
 .entry.blocked .entry-body { padding-left: 46px; }
 .enote { font: 13.5px/1.42 var(--sans); margin: -2px 10px 10px 46px; padding: 1px 0 1px 10px; border-left: 3px solid var(--prule); color: var(--pink); }
 .enote.n-leave { border-left-color: var(--herb); }
