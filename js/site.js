@@ -11,6 +11,13 @@ function reveal() {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { rootMargin: '0px 0px -8% 0px' });
   items.forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = `${(i % 4) * 60}ms`; io.observe(el); });
+  // Tab scrolls a control only just into view, which can be too little to start its fade-in: show it (and any
+  // fading block around it) as soon as it has focus, so keyboard focus is never on something invisible
+  document.addEventListener('focusin', (e) => {
+    for (let el = e.target.closest?.('.reveal:not(.in)'); el; el = el.parentElement?.closest('.reveal:not(.in)')) {
+      el.classList.add('in'); io.unobserve(el);
+    }
+  });
 }
 
 function parallax() {
