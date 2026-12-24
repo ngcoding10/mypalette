@@ -526,13 +526,10 @@ export function profileForServer(model, intake) {
     ...r.avoid.map((v) => v.label.slice(0, 60)),
   ];
   const uniq = (list) => [...new Set(list.filter(Boolean))].slice(0, 12);
-  // the backend's profile has no fields for tolerated foods or calories, so they go in as short phrases
-  const cal = { 0: 'lighter, lower-calorie dishes', 2: 'hearty, filling dishes' }[intake.calories];
-  const tolerated = typed(intake.tolerates).map((t) => `${t} (minor, can tolerate)`.slice(0, 60));
   return {
-    likes: uniq([...(cal ? [cal] : []), ...typed(intake.likes), ...s.likes]), dislikes: uniq([...typed(intake.dislikes), ...s.dislikes, ...tolerated]),
+    likes: uniq([...typed(intake.likes), ...s.likes]), tolerates: uniq(typed(intake.tolerates)), dislikes: uniq([...typed(intake.dislikes), ...s.dislikes]),
     diet: [...r.diets], allergies: [...r.allergens], never: uniq(never),
-    spice: intake.spice ?? 1, adventure: intake.adventure ?? 1, rounds: model.n,
+    spice: intake.spice ?? 1, adventure: intake.adventure ?? 1, calories: intake.calories ?? 3, rounds: model.n,
   };
 }
 

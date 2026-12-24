@@ -58,8 +58,9 @@ test('the calorie answer moves light and hearty dishes in the right direction', 
 test('calories and tolerated foods reach the menu reader as short phrases; old intakes default sensibly', () => {
   const intake = person({ tolerates: 'onion', calories: 0 });
   const p = profileForServer(train(intake, []), intake);
-  assert.ok(p.likes.includes('lighter, lower-calorie dishes'));
-  assert.ok(p.dislikes.some((x) => /onion.*can tolerate/.test(x)));
+  assert.equal(p.calories, 0);
+  assert.ok(p.tolerates.some((x) => /onion/.test(x)));
+  assert.ok(!p.dislikes.some((x) => /onion/.test(x)));
   assert.ok(p.dislikes.every((x) => x.length <= 60));
   const old = migrateIntake({ v: 2, likes: [], dislikes: [], restrictions: [], cuisineChips: [], spice: 1, adventure: 1 });
   assert.equal(old.calories, 3);

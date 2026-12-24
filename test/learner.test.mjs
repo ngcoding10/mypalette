@@ -145,7 +145,7 @@ test('words: it explains picks and says what it learned', (t) => {
   const model = train(p.intake, expand(p.rounds));
   assert.ok(explain(model, dish('vietnamese', 'bun-thit-nuong')).length > 0);
   const server = profileForServer(model, p.intake);
-  assert.deepEqual(Object.keys(server).sort(), ['adventure', 'allergies', 'diet', 'dislikes', 'likes', 'never', 'rounds', 'spice']);
+  assert.deepEqual(Object.keys(server).sort(), ['adventure', 'allergies', 'calories', 'diet', 'dislikes', 'likes', 'never', 'rounds', 'spice', 'tolerates']);
   for (const k of ['likes', 'dislikes', 'never']) assert.ok(server[k].length <= 12 && server[k].every((x) => typeof x === 'string' && x.length <= 60));
   assert.match(learnedLine(train({}, []), [dish('thai', 'pad-thai')]), /Noted: Pad thai/);
 });
