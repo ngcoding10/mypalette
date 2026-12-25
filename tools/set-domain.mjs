@@ -3,11 +3,12 @@
 //   node tools/set-domain.mjs https://example.com/
 // It rewrites the URLs in the files listed below, the root-relative paths in 404.html
 // ("/mypalette/" becomes "/" on a domain of its own), and SITE_URL itself.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const SITE_URL = 'https://ngcoding10.github.io/mypalette/';
-const FILES = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', '404.html', 'sitemap.xml', 'robots.txt'];
+const FILES = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', '404.html', 'sitemap.xml', 'robots.txt',
+  ...readdirSync(new URL('../guides/', import.meta.url)).map((f) => `guides/${f}`)];
 
 const next = process.argv[2];
 if (!next || !/^https:\/\/[^/]+\/(.+\/)?$/.test(next)) {

@@ -74,6 +74,7 @@ function render() {
   document.body.classList.toggle('has-bar', false);
   // the explanatory page (hero, how it works, FAQ) is static HTML; it shows only on the home route
   for (const el of document.querySelectorAll('[data-home]')) el.hidden = name !== 'home' && name in VIEWS;
+  document.documentElement.classList.remove('in-app'); // index.html sets it so the home page never flashes up first
   document.body.dataset.route = name in VIEWS ? name : 'home';
   if (name === 'home' || !(name in VIEWS)) heroCta();
   if (name !== 'intake' && name !== 'train' && S.get().intake && S.get().draft) S.update((st) => { st.draft = null; }, { retrain: false, sync: false });
@@ -83,7 +84,7 @@ function render() {
   afterRender?.(); afterRender = null;
   // pages with sign-in on them start Firebase; it re-renders them when it is ready
   if (['menu', 'you'].includes(name) && cloud.enabled && !cloud.ready && !cloud.failed) initCloud();
-  document.title = { home: 'MyPalette · know what to order', train: 'Train · MyPalette', intake: 'About you · MyPalette', menu: 'Read a menu · MyPalette', meal: 'Your top 3 · MyPalette', you: 'You · MyPalette' }[name] ?? 'MyPalette';
+  document.title = { home: 'MyPalette: snap a menu, get your top 3 dishes', train: 'Train · MyPalette', intake: 'About you · MyPalette', menu: 'Read a menu · MyPalette', meal: 'Your top 3 · MyPalette', you: 'You · MyPalette' }[name] ?? 'MyPalette';
 }
 let afterRender = null;
 const VIEWS = { home: () => viewHome(), train: () => viewTrain(), intake: () => viewIntake(), menu: () => viewMenu(), meal: null, you: () => viewYou() };
@@ -438,7 +439,10 @@ function viewMenu() {
   } else if (cloud.failed) {
     body = `<div class="notice info"><strong>Could not reach sign-in.</strong> You may be offline. <button class="btn quiet" type="button" data-action="retry-cloud">Try again</button></div>`;
   } else if (!cloud.user) {
-    body = `<div class="card"><h2>Sign in to read menus</h2><p class="muted">Reading a menu uses an AI model, so it needs a free account (and has a daily limit). Your taste profile comes with you.</p>${signInBlock()}</div>`;
+    body = `<div class="card"><h2>Sign in to read menus</h2><p class="muted">Reading a menu uses an AI model, so it needs a free account (and has a daily limit). Your taste profile comes with you.</p>${signInBlock()}</div>
+    <section class="section"><h2>What you get back</h2>
+      <ul><li>Your top 3 from that menu, each with the reason it was picked.</li><li>Every other dish in plain words, also when the menu is in another language.</li><li>A warning on dishes that may clash with your allergies or diet. Always check with the staff too.</li></ul>
+      <p class="muted">The photo is used to read the menu and is not stored. No account? <a href="#/train">Practice on the sample menus</a>, or look the words up yourself in the <a href="guides/">menu guides</a>.</p></section>`;
   } else {
     const err = ui.reading?.status === 'error' ? `<div class="notice" role="alert" style="margin-bottom:12px"><strong>${esc(ui.reading.title)}</strong> ${esc(ui.reading.error)}</div>` : '';
     body = `${err}
@@ -678,7 +682,7 @@ function viewYou() {
   <div class="card"><h2 class="sr">Your palette</h2>
     <div class="row"><div class="grow"><div class="muted small">Sample menus</div><div class="stat">${st.rounds}</div></div><div class="grow"><div class="muted small">Picks guessed</div><div class="stat">${st.rounds ? pct(st.share) : '–'}</div></div><div class="grow"><div class="muted small">Meals rated</div><div class="stat">${st.feedback}</div></div></div>
     <h3 style="margin-top:12px">Leaning towards</h3><div class="chips">${sm.likes.map((l) => `<span class="chip good">${esc(l)}</span>`).join('') || '<span class="muted small">Nothing clear yet. Do a few rounds.</span>'}</div>
-    ${sm.dislikes.length ? `<h3 style="margin-top:12px">Less keen on</h3><div class="chips">${sm.dislikes.map((l) => `<span class="chip bad">${esc(l)}</span>`).join('')}</div>` : ''}
+    ${sm.dislikes.length && (i || st.rounds) ? `<h3 style="margin-top:12px">Less keen on</h3><div class="chips">${sm.dislikes.map((l) => `<span class="chip bad">${esc(l)}</span>`).join('')}</div>` : ''}
     ${i ? answersSummary(i) : ''}
     <div class="row" style="margin-top:12px"><a class="btn" href="#/intake">${i ? 'Edit my answers' : 'Answer the questions'}</a><a class="btn quiet" href="#/train">Sample menus</a></div>
   </div>

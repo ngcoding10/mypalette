@@ -2,47 +2,82 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About · MyPalette</title>
-  <meta name="description" content="What MyPalette is, how it picks dishes for you, and who makes it.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About MyPalette: what it does and who makes it</title>
+  <meta name="description" content="What MyPalette is, how it learns your taste and picks 3 dishes from a menu, what it can’t do, how the site is paid for, and who makes it.">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://ngcoding10.github.io/mypalette/about.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MyPalette">
-  <meta property="og:title" content="About · MyPalette">
-  <meta property="og:description" content="What MyPalette is, how it picks dishes for you, and who makes it.">
+  <meta property="og:title" content="About MyPalette: what it does and who makes it">
+  <meta property="og:description" content="What MyPalette is, how it learns your taste and picks 3 dishes from a menu, what it can’t do, how the site is paid for, and who makes it.">
   <meta property="og:url" content="https://ngcoding10.github.io/mypalette/about.html">
   <meta property="og:image" content="https://ngcoding10.github.io/mypalette/assets/share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <style>body { padding-bottom: 0; } .doc { padding-top: 20px; padding-bottom: 48px; } .doc h2 { margin-top: 30px; font-size: 21px; } .doc li { margin: 4px 0; } .lead { font-size: 18px; }</style>
   <script type="module" src="js/analytics.js"></script>
 </head>
 <body>
-<main class="wrap doc">
-  <a class="brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--plate)" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="11" cy="12.5" r="3.2" fill="var(--accent)"/><circle cx="19.5" cy="11" r="2.6" fill="var(--herb)"/><circle cx="20" cy="19.5" r="3" fill="var(--saffron)"/><circle cx="12" cy="20.5" r="2.2" fill="var(--ink-3)"/></svg><span>MyPalette</span></a>
-  <h1 style="margin-top:24px">About MyPalette</h1>
-  <p class="lead">MyPalette helps you decide what to order. Teach it what food you like in a few quick rounds, then snap a photo of a restaurant menu and it suggests the 3 dishes you are most likely to enjoy, with every dish explained in plain words.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+    <div class="top-in">
+      <a class="brand" href="./" aria-label="MyPalette home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a>
+      <nav class="tabs" aria-label="Main">
+        <a href="./" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+        <a href="./#/menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Read menu</span></a>
+        <a href="./#/train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>Train</span></a>
+        <a href="guides/" data-tab="guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.6-4.5-2-8-2v13c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V5c-3.5 0-6 .4-8 2zM12 7v13"/></svg><span>Guides</span></a>
+        <a href="./#/you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>You</span></a>
+      </nav>
+      <span class="sync"></span>
+    </div>
+  </header>
+<main class="wrap doc" id="main">
+  <h1>About MyPalette</h1>
+  <p class="lead">MyPalette helps you decide what to order. You teach it what you like to eat, then it reads a restaurant menu from a photo, picks the 3 dishes you’re most likely to enjoy and explains the rest in plain words.</p>
+
+  <h2>The problem it solves</h2>
+  <p>Some menus have 80 dishes and half the names mean nothing to you. You can ask, guess, or order the one thing you know. MyPalette is a fourth option: something that knows your taste and has read the whole menu.</p>
 
   <h2>How it works</h2>
-  <ul>
-    <li><b>Tell it about you:</b> foods you like and don't like, allergies and diet rules, how much heat you enjoy and how adventurous you are.</li>
-    <li><b>Train it:</b> on sample menus it guesses your top 3, you pick yours, and it learns from the difference.</li>
-    <li><b>Read a real menu:</b> sign in, take a photo, and an AI model reads and explains every dish. Your taste profile then ranks them.</li>
-  </ul>
-  <p>Training and your taste profile work without an account and stay in your browser. Reading menu photos needs a free account and has a daily limit.</p>
+  <ol>
+    <li><b>You tell it about you.</b> Foods you like, foods you can live with, foods you don’t like, allergies and diet rules, how much heat you enjoy, and how adventurous you are.</li>
+    <li><b>You train it.</b> It shows you sample menus and guesses your top 3. You pick the 3 you’d really order, and it learns from the difference.</li>
+    <li><b>It reads a real menu.</b> You sign in and take a photo. An AI model reads the dishes and says what each one is. Your own taste profile then puts them in order.</li>
+  </ol>
+  <p>Training works without an account, and your taste profile stays in your browser. Reading menu photos needs a free account and has a daily limit, because the AI model costs money each time it runs.</p>
 
-  <h2>Allergies</h2>
+  <h2>How it makes a pick</h2>
+  <p>Every dish is described by things like its cuisine, its main protein, how it’s cooked, how hot and how rich it is, and what’s in it. Each time you pick a dish, MyPalette gives a little more weight to the things you went for. That’s why it can tell you the reason for a pick. It’s made of your own choices.</p>
+  <p>A food you don’t like counts by the part it plays. As the main ingredient it counts a lot. As a garnish you could leave off, it counts a little. Allergies and diets work differently: a dish that likely breaks one is never suggested, however well it fits.</p>
+
+  <h2>The sample menus and the guides</h2>
+  <p>The 26 restaurants you train on are made up, and so are their prices. The dishes are well-known ones you’ll find on real menus. The same menus are used in our <a href="guides/">menu guides</a>, which explain the words you’ll see at 16 kinds of restaurant, what to try first and what to ask about allergies. They’re free to read and need no account.</p>
+
+  <h2>What it can’t do</h2>
+  <ul>
+    <li>It can’t see into the kitchen. It works from the menu and from how a dish is usually made.</li>
+    <li>It can misread a photo, above all a dark or blurry one, or handwriting.</li>
+    <li>Calorie marks are rough guesses: light, medium or hearty. They aren’t counts.</li>
+    <li>It doesn’t rate restaurants, and there are no paid picks.</li>
+  </ul>
   <div class="notice" role="note"><strong>Allergies and diets.</strong> Allergy and diet flags are a best guess from a photo or typed menu and general food knowledge. MyPalette never tells you a dish is safe. Always confirm with the staff before you order.</div>
 
   <h2>Who makes it</h2>
-  <p>MyPalette is made and run by an independent developer. The site is free to use and is supported by advertising. Questions or ideas? See the <a href="contact.html">contact page</a>.</p>
-  <footer class="foot" style="padding-left:0;justify-content:flex-start"><a href="./">Back to MyPalette</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a></footer>
+  <p>MyPalette is made and run by an independent developer. It’s free to use. The plan is to pay for it with ads, and the <a href="privacy.html">privacy policy</a> says how those work. Questions, ideas or a dish it got wrong? See the <a href="contact.html">contact page</a>.</p>
 </main>
+<footer class="foot">
+    <div class="foot-in">
+      <a class="brand small-brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a>
+      <p class="foot-line">Know what to order, wherever you eat.</p>
+      <nav class="foot-links" aria-label="Site"><a href="guides/">Menu guides</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/ngcoding10/mypalette/issues">Feedback</a></nav>
+    </div>
+  </footer>
 </body>
 </html>

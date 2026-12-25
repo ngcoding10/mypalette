@@ -89,7 +89,7 @@ main:focus { outline: none; }
 
 /* phones: a tab bar within thumb reach */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
   background: color-mix(in srgb, var(--surface) 92%, transparent); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
@@ -287,8 +287,8 @@ body[data-route="home"] .app { margin-top: 20px; }
 .ad-slot:not(:empty) { min-height: 280px; display: flex; justify-content: center; align-items: center; }
 
 /* scroll reveal (only when JavaScript has marked the page; without it everything shows at once) */
-.motion .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.motion .reveal.in { opacity: 1; transform: none; }
+.motion .reveal { transform: translateY(12px); transition: transform .7s var(--ease); } /* never hidden: the text must be there without scrolling */
+.motion .reveal.in { transform: none; }
 
 /* footer */
 .foot { margin-top: 64px; border-top: 1px solid var(--line); }
@@ -540,7 +540,7 @@ label.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: va
   .spinner { animation: none; border-top-color: var(--accent); }
   .scan::after { display: none; }
   .scene-mid, .scene-close { transform: none !important; }
-  .motion .reveal { opacity: 1; transform: none; }
+  .motion .reveal { transform: none; }
 }
 @media (forced-colors: active) {
   .btn, .card, .guesscard, .howto li, .rulegrid li, .faqlist details { border: 1px solid CanvasText; }
@@ -689,3 +689,45 @@ span.check { position: absolute; left: 12px; top: 14px; width: 26px; height: 26p
 .doc .foot, .foot:not(:has(.foot-in)) { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 48px; padding-top: 18px; }
 .foot > a { color: var(--ink-2); font-size: 15px; display: inline-block; padding: 8px 0; }
 .foot > a:hover { color: var(--accent); }
+
+/* ───────── menu guides (guides/, written by tools/build-pages.mjs) ───────── */
+.in-app [data-home] { display: none; }
+.guidesband .lead { max-width: 44em; }
+.guidesband h1 { font-size: clamp(38px, 9vw, 60px); }
+.doc .guidesband { padding-top: 0; }
+.doc .guidesband h1 { margin-top: 0; }
+.doc .guidesband h2 { font-size: clamp(24px, 5vw, 32px); margin: 44px 0 18px; }
+.doc .guidesband p { max-width: 44em; }
+.guidegrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.guidegrid li { position: relative; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.guidegrid li:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.guidegrid h3 { font-size: 20px; margin-bottom: 6px; }
+.guidegrid h3 a { text-decoration: none; }
+.guidegrid h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.guidegrid p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.linkchips { margin: 4px 0 18px; }
+.linkchips .chip { min-height: 44px; padding: 8px 16px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: 16px; }
+.linkchips .chip:hover { border-color: var(--accent); color: var(--accent); }
+.plainlinks { list-style: none; margin: 0; padding: 0; }
+.doc .plainlinks li, .plainlinks li { margin: 0; }
+.plainlinks a { display: inline-block; padding: 9px 0; font-weight: 600; }
+.guide .eyebrow { margin: 14px 0 0; }
+.guide .eyebrow a { display: inline-block; padding: 10px 0; text-decoration: none; }
+.doc.guide h1 { margin-top: 4px; font-size: clamp(32px, 8vw, 46px); }
+.words { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.words div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.words dt { font-weight: 700; overflow-wrap: anywhere; }
+.words dd { margin: 0; color: var(--ink-2); }
+.guide .sheet { margin: 18px 0 0; }
+.guide .sheet + .sheet { margin-top: 26px; }
+.guide .entries li { margin: 0; }
+.has { margin: -6px 10px 8px 12px; font: 13.5px/1.42 var(--sans); color: var(--pink-2); }
+.guide-cta { margin-top: 36px; }
+.doc .guide-cta h2 { margin-top: 0; }
+.guide-cta .btn { margin-top: 4px; }
+@media (min-width: 560px) { .guidegrid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .guidegrid { grid-template-columns: repeat(3, 1fr); }
+  .guidegrid.two { grid-template-columns: 1fr 1fr; }
+  .doc .guidesband { padding-top: 24px; }
+}

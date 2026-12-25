@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MyPalette · know what to order</title>
-  <meta name="description" content="Teach MyPalette what food you like in a few quick rounds, then snap a photo of any menu to get the 3 dishes you are most likely to enjoy, with every dish explained in plain words.">
+  <title>MyPalette: snap a menu, get your top 3 dishes</title>
+  <meta name="description" content="Teach MyPalette what you like to eat, snap a photo of a restaurant menu, and get 3 dishes picked for you with every dish explained in plain words.">
   <meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e121b" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://ngcoding10.github.io/mypalette/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MyPalette">
-  <meta property="og:title" content="MyPalette · know what to order">
+  <meta property="og:title" content="MyPalette: snap a menu, get your top 3 dishes">
   <meta property="og:description" content="Snap a menu, get your top 3 dishes and a plain explanation of everything else. It learns what you like.">
   <meta property="og:url" content="https://ngcoding10.github.io/mypalette/">
   <meta property="og:image" content="https://ngcoding10.github.io/mypalette/assets/share.png">
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MyPalette: a phone showing three dish suggestions from a Thai menu">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MyPalette · know what to order">
+  <meta name="twitter:title" content="MyPalette: snap a menu, get your top 3 dishes">
   <meta name="twitter:description" content="Snap a menu, get your top 3 dishes and a plain explanation of everything else.">
   <meta name="twitter:image" content="https://ngcoding10.github.io/mypalette/assets/share.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -45,6 +45,8 @@
   <link rel="modulepreload" href="js/photo.js">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <!-- opening an app page directly: hide the home page before it is drawn (js/app.js takes over from there) -->
+  <script>if (/^#\/(train|intake|menu|meal|you)\b/.test(location.hash) || (!location.hash && /[?&]train\b/.test(location.search))) document.documentElement.classList.add('in-app');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -55,6 +57,7 @@
         <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
         <a href="#/menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Read menu</span></a>
         <a href="#/train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>Train</span></a>
+        <a href="guides/" data-tab="guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.6-4.5-2-8-2v13c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V5c-3.5 0-6 .4-8 2zM12 7v13"/></svg><span>Guides</span></a>
         <a href="#/you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>You</span></a>
       </nav>
       <span class="sync" id="sync" aria-live="polite"></span>
@@ -190,10 +193,22 @@
           <ul class="rulegrid">
             <li><h3>Allergies and diets</h3><p>Strict rules. A dish that likely contains your allergen, or breaks your diet, is never suggested. Unclear dishes get a warning.</p></li>
             <li><h3>Foods you don’t like</h3><p>Count against a dish by the part they play. A main ingredient counts a lot; a garnish you could leave off counts a little.</p></li>
-            <li><h3>Foods you can live with</h3><p>Not your favourite, but no fuss. They only nudge a dish down slightly, so good matches still come first.</p></li>
+            <li><h3>Foods you can live with</h3><p>Not your favorite, but no fuss. They only nudge a dish down slightly, so good matches still come first.</p></li>
             <li><h3>Calories and heat</h3><p>Tell it if you go lighter or heartier, and how spicy you like it. Every dish gets a rough calorie mark and a chili count.</p></li>
           </ul>
           <p class="notice"><strong>Always check with the staff.</strong> Allergy and diet flags are a best guess from the menu and general food knowledge. Kitchens and recipes vary. MyPalette never calls a dish safe, and it is not medical advice.</p>
+        </div>
+      </section>
+
+      <section class="band guidesband" id="guides" aria-labelledby="guides-h">
+        <div class="band-in">
+          <p class="eyebrow">Menu guides</p>
+          <h2 id="guides-h">Know the words before you sit down</h2>
+          <p class="lead">What does gaeng mean? Is a chile relleno hot? How many plates of tapas is enough? Pick the kind of place you’re going to. Each guide has the words you’ll see, what to order first and a full sample menu with every dish explained.</p>
+          <!-- guides:start (written by tools/build-pages.mjs) -->
+          <div class="chips linkchips"><a class="chip" href="guides/thai-menu.html">Thai</a><a class="chip" href="guides/vietnamese-menu.html">Vietnamese</a><a class="chip" href="guides/japanese-menu.html">Japanese</a><a class="chip" href="guides/korean-menu.html">Korean</a><a class="chip" href="guides/chinese-menu.html">Chinese</a><a class="chip" href="guides/indian-menu.html">Indian</a><a class="chip" href="guides/mexican-menu.html">Mexican</a><a class="chip" href="guides/italian-menu.html">Italian</a><a class="chip" href="guides/middle-eastern-menu.html">Middle Eastern and Turkish</a><a class="chip" href="guides/greek-menu.html">Greek</a><a class="chip" href="guides/ethiopian-menu.html">Ethiopian</a><a class="chip" href="guides/french-menu.html">French</a><a class="chip" href="guides/spanish-tapas-menu.html">Spanish tapas</a><a class="chip" href="guides/peruvian-menu.html">Peruvian</a><a class="chip" href="guides/caribbean-menu.html">Caribbean</a><a class="chip" href="guides/steakhouse-menu.html">Steakhouse</a></div>
+          <ul class="plainlinks"><li><a href="guides/menu-words.html">Cooking words on menus, in plain English</a></li><li><a href="guides/eating-out-with-allergies.html">Eating out with a food allergy</a></li><li><a href="guides/how-hot-is-it.html">How hot is it? A guide to spicy food on menus</a></li><li><a href="guides/how-to-choose-a-dish.html">How to choose a dish when you don’t know any of them</a></li><li><a href="guides/">All menu guides</a></li></ul>
+          <!-- guides:end -->
         </div>
       </section>
 
@@ -223,7 +238,7 @@
     <div class="foot-in">
       <a class="brand small-brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mark-plate)"/><circle cx="11" cy="12.5" r="3.4" fill="var(--mark-1)"/><circle cx="19.5" cy="11" r="2.8" fill="var(--mark-2)"/><circle cx="20" cy="19.5" r="3.2" fill="var(--mark-3)"/><circle cx="12" cy="20.5" r="2.4" fill="var(--mark-4)"/></svg><span>MyPalette</span></a>
       <p class="foot-line">Know what to order, wherever you eat.</p>
-      <nav class="foot-links" aria-label="Site"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/ngcoding10/mypalette/issues">Feedback</a></nav>
+      <nav class="foot-links" aria-label="Site"><a href="guides/">Menu guides</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/ngcoding10/mypalette/issues">Feedback</a></nav>
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -83,6 +83,11 @@ on branch `mypalette` until it is merged.
   and dark themes. One interface typeface, Bricolage Grotesque (OFL, `assets/fonts/`); Fraunces stays only inside
   the printed menus. One light source (upper left), so all shadows fall down and to the right.
 - `.ad-slot` elements mark room for ads between sections; they take no space until something is placed in them.
+- **Menu guides** (`guides/`, 16 cuisines and 4 general ones) and the shared parts of the other pages are written by
+  `node tools/build-pages.mjs`. The words are in `tools/guides-content.mjs`, the sample menus come from `js/menus.js`, and the
+  header and footer of every page are copied from `index.html`. Run it after changing any of those, and commit what it writes;
+  `npm test` fails when a page is out of date, a link is dead, or a title or description is missing, repeated or too long.
+  The guides leave out the GF mark, because soy sauce often has wheat and the page can't warn per person like the app does.
 - `404.html` is a designed page with absolute `/mypalette/` paths (GitHub Pages serves it at any depth).
 
 ## Run locally
@@ -104,10 +109,12 @@ Icons and the share image: `NODE_PATH=$(npm root -g) node tools/make-assets.cjs`
 
 - **Address**: `SITE_URL` in `tools/set-domain.mjs`. To move to a custom domain run
   `node tools/set-domain.mjs https://new-domain.example/`; it rewrites canonical, Open Graph, sitemap and robots URLs
-  and the root paths in `404.html`.
+  and the root paths in `404.html` and the guides.
 - **Analytics and error monitoring**: `GA_ID` and `SENTRY_DSN` in `js/analytics.js` (empty = nothing loads). They load
   after the page is idle, with Google Consent Mode v2 defaulting to "denied" in the EEA, UK and Switzerland.
 - **Contact email**: set in `contact.html` (marked with a comment).
+- **Ads, analytics and the privacy policy**: `privacy.html`, `about.html` and `terms.html` say that ads, Google Analytics and
+  Sentry are not switched on. A comment at the top of `privacy.html` lists the sentences to change on the day they are.
 - **Firebase** starts only for people who signed in on this browser before (`mypalette.cloud` in localStorage), or
   when someone opens Read menu or You. The home page and training never load it.
 - **Daily menu reads in the browser**: `DAILY_SCAN_LIMIT` in `js/cloud.js` (10 per person per day). This is a
